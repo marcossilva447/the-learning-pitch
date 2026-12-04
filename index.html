@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Learning Pitch — Home</title>
+<style>
+
+:root{
+ --ink:#122b35;--ink2:#1b3d48;--field:#174c47;--field2:#206458;--field3:#2b7567;
+ --paper:#f4f1e8;--paper2:#fffdf7;--muted:#738087;--line:#d9ddd5;
+ --coral:#e56c58;--gold:#e9b85b;--mint:#8ac8b4;--blue:#8eb6cf;
+ --shadow:0 18px 55px rgba(18,43,53,.11);--radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.topbar{height:72px;padding:0 clamp(18px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(244,241,232,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em;font-size:12px}
+.brandmark{width:34px;height:34px;border-radius:11px;background:var(--ink);display:grid;place-items:center;color:var(--gold);font-size:18px;transform:rotate(-7deg)}
+.brand small{display:block;font-size:9px;letter-spacing:.18em;color:var(--muted);font-weight:700;margin-top:3px}
+.top-actions{display:flex;gap:10px;align-items:center}
+.iconbtn,.quietbtn{border:1px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:12px;padding:10px 13px;font-size:12px;font-weight:750}
+.iconbtn:hover,.quietbtn:hover{border-color:var(--ink);transform:translateY(-1px)}
+main{max-width:1400px;margin:auto;padding:30px clamp(16px,4.8vw,68px) 70px}
+.hero{background:var(--ink);color:white;border-radius:30px;padding:clamp(26px,4vw,54px);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;width:510px;height:510px;border:1px solid rgba(255,255,255,.11);border-radius:50%;right:-100px;top:-230px;box-shadow:0 0 0 42px rgba(255,255,255,.025),0 0 0 90px rgba(255,255,255,.02)}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(233,184,91,.25);border-radius:50%;right:95px;bottom:-220px}
+.hero-top{display:flex;justify-content:space-between;gap:20px;align-items:center;position:relative;z-index:1}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:850;color:var(--mint)}
+.season-tag{border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:8px 13px;font-size:10px;letter-spacing:.13em;color:#dce9e4}
+.hero h1{font-size:clamp(40px,6vw,76px);letter-spacing:-.055em;line-height:.98;margin:36px 0 14px;max-width:780px;position:relative;z-index:1}
+.hero h1 span{color:var(--gold)}
+.hero-copy{max-width:620px;color:#c5d2d0;line-height:1.7;font-size:15px;position:relative;z-index:1}
+.hero-bottom{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-top:38px;position:relative;z-index:1}
+.principle{font-size:11px;color:#c5d2d0;line-height:1.6;max-width:460px}
+.principle strong{color:white}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{min-width:112px;padding:13px 15px;border:1px solid rgba(255,255,255,.19);border-radius:14px;background:rgba(255,255,255,.055)}
+.stat b{font-size:22px;display:block;color:var(--gold);letter-spacing:-.04em}
+.stat small{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#c5d2d0}
+.season-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:24px 0 30px}
+.season-step{padding:12px 13px;border-top:3px solid #c9cec6;background:rgba(255,255,255,.55);border-radius:0 0 12px 12px;min-height:66px}
+.season-step.active{border-color:var(--coral);background:white;box-shadow:0 6px 18px rgba(18,43,53,.06)}
+.season-step.done{border-color:var(--field3)}
+.season-step small{font-size:9px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+.season-step b{display:block;font-size:12px;margin-top:5px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:32px 0 14px}
+.section-head h2{font-size:22px;letter-spacing:-.04em;margin:0}
+.section-head p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.pill{border-radius:99px;padding:7px 10px;background:#e8eee8;color:var(--field);font-size:9px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.match-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:18px;align-items:start}
+.pitch-card{background:var(--field);padding:18px;border-radius:25px;color:white;box-shadow:var(--shadow)}
+.pitch-head{display:flex;justify-content:space-between;align-items:center;padding:4px 5px 15px;gap:12px}
+.pitch-head b{font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+.pitch-head span{font-size:9px;color:#b6d6cb;letter-spacing:.1em;text-transform:uppercase}
+.pitch{position:relative;min-height:520px;border:1px solid rgba(255,255,255,.3);border-radius:16px;overflow:hidden;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 65px,rgba(0,0,0,.025) 65px 130px),linear-gradient(135deg,#1b5b50,#236c5c)}
+.pitch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.25)}
+.pitch:after{content:"";position:absolute;width:125px;height:125px;border:1px solid rgba(255,255,255,.25);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.pitch-row{position:relative;z-index:1;display:flex;justify-content:space-around;gap:9px}
+.player{width:clamp(88px,13vw,132px);min-height:92px;border:1px solid rgba(255,255,255,.26);border-radius:14px;background:rgba(8,35,32,.82);color:white;padding:10px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:.18s;box-shadow:0 8px 16px rgba(0,0,0,.12)}
+.player:hover{transform:translateY(-4px);border-color:var(--gold);background:#102f2b}
+.player.selected{outline:2px solid var(--gold);outline-offset:2px;background:#263e36}
+.player.completed{border-color:var(--mint);background:#123b34}
+.player.locked{opacity:.36;cursor:not-allowed;filter:grayscale(.6)}
+.player .number{width:23px;height:23px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:11px;font-weight:950;display:grid;place-items:center;margin-bottom:6px}
+.player .pos{font-size:8px;letter-spacing:.16em;color:#b8d3ca;margin-bottom:4px}
+.player strong{font-size:10px;line-height:1.2}
+.player em{font-style:normal;font-size:7px;letter-spacing:.1em;color:#b7d7cc;margin-top:7px;background:rgba(255,255,255,.1);padding:4px 6px;border-radius:99px}
+.skill-legend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:13px 0 2px}
+.skill-legend span{font-size:9px;color:#c5ddd4;background:rgba(0,0,0,.15);padding:6px 9px;border-radius:99px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--blue)}
+.dot.listening{background:#c2a4ed}.dot.writing{background:var(--gold)}.dot.speaking{background:var(--mint)}
+.side-stack{display:grid;gap:14px}
+.panel{background:var(--paper2);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 25px rgba(18,43,53,.045)}
+.panel.dark{background:var(--ink2);color:white;border:0}
+.panel h3{margin:0 0 8px;font-size:16px;letter-spacing:-.025em}
+.panel p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+.panel.dark p{color:#bdccca}
+.match-kicker{font-size:9px;color:var(--coral);font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:9px}
+.match-title{font-size:25px;letter-spacing:-.045em;line-height:1.05;margin:0 0 9px}
+.progress-line{height:7px;border-radius:99px;background:#e5e9e2;overflow:hidden;margin:16px 0 8px}
+.progress-line span{height:100%;display:block;background:var(--coral);width:0%;transition:width .25s}
+.progress-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--coral);color:white;font-size:11px;font-weight:850;letter-spacing:.04em;box-shadow:0 5px 13px rgba(229,108,88,.2)}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn.secondary{background:var(--ink);box-shadow:none}
+.btn.outline{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.full{width:100%;margin-top:14px}
+.panel-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.panel-actions .btn{flex:1}
+.story-cycle{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.cycle{background:white;border:1px solid var(--line);border-radius:15px;padding:13px 12px;min-height:100px}
+.cycle .stepno{font-size:9px;color:var(--coral);font-weight:900;letter-spacing:.14em}
+.cycle b{display:block;font-size:12px;margin:8px 0 4px}
+.cycle p{font-size:10px;color:var(--muted);line-height:1.45}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.quick-card{background:var(--paper2);border:1px solid var(--line);border-radius:20px;padding:19px}
+.quick-card h3{margin:0 0 7px;font-size:15px}
+.quick-card p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.quick-card .btn{margin-top:14px}
+footer{margin-top:45px;border-top:1px solid var(--line);padding:18px 0;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,24,30,.62);backdrop-filter:blur(5px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(780px,100%);max-height:92vh;overflow:auto;background:var(--paper2);border-radius:24px;box-shadow:0 30px 100px rgba(0,0,0,.3)}
+.modal-head{padding:22px 25px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:start}
+.modal-head h2{margin:5px 0 0;font-size:25px;letter-spacing:-.04em}
+.close{border:1px solid var(--line);background:white;border-radius:10px;width:35px;height:35px;font-size:18px}
+.modal-body{padding:22px 25px}
+.task-instruction{background:#edf2ed;border-left:4px solid var(--field3);padding:14px 16px;border-radius:0 12px 12px 0;font-size:12px;line-height:1.65;margin:15px 0}
+.resource-box{padding:15px;border:1px dashed #b8c5bb;border-radius:14px;margin:14px 0;font-size:12px;line-height:1.6;color:#526168}
+.resource-box a{color:var(--field);font-weight:800}
+textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:14px;padding:14px;background:white;resize:vertical;line-height:1.6;color:var(--ink);outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--field3);box-shadow:0 0 0 3px rgba(43,117,103,.12)}
+.modal-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px}
+.modal-actions .right{display:flex;gap:8px}
+.tiny{font-size:10px;color:var(--muted);line-height:1.55;margin-top:10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:white;padding:12px 18px;border-radius:99px;font-size:11px;z-index:80;transition:.2s;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.drawer-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.tab{border:1px solid var(--line);background:white;border-radius:99px;padding:8px 12px;font-size:10px;font-weight:800;color:var(--muted)}
+.tab.active{background:var(--ink);color:white;border-color:var(--ink)}
+.field-label{display:block;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 7px}
+input,select{width:100%;border:1px solid var(--line);background:white;border-radius:11px;padding:11px;color:var(--ink)}
+.hidden{display:none!important}
+@media(max-width:900px){.match-layout{grid-template-columns:1fr}.pitch{min-height:480px}.player{width:clamp(78px,17vw,125px)}}
+@media(max-width:620px){.topbar{height:62px}.brand{font-size:10px}.top-actions .quietbtn{display:none}main{padding-top:18px}.hero{border-radius:22px}.hero-bottom{align-items:start;flex-direction:column}.season-strip{grid-template-columns:repeat(3,1fr)}.pitch{min-height:420px;padding:13px 8px}.pitch-row{gap:5px}.player{width:30%;min-height:84px;padding:7px 4px}.player strong{font-size:9px}.player em{font-size:6px}.story-cycle{grid-template-columns:repeat(2,1fr)}.story-cycle .cycle:last-child{grid-column:span 2}.lower-grid{grid-template-columns:1fr}.modal-head,.modal-body{padding:17px}.hero h1{margin-top:28px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Study sequence cards and unit list */
+.course-grid{
+ display:grid;
+ grid-template-columns:1fr;
+ gap:14px;
+ margin:0 0 24px;
+}
+.stage-card{
+ background:var(--paper2);
+ border:1px solid var(--line);
+ border-radius:22px;
+ padding:24px clamp(18px,2.5vw,30px);
+ box-shadow:0 8px 25px rgba(18,43,53,.045);
+}
+.stage-card h2{
+ margin:0 0 12px;
+ color:var(--ink);
+ font-size:clamp(21px,2.2vw,27px);
+ letter-spacing:-.04em;
+ line-height:1.15;
+}
+.stage-card>p{
+ margin:0 0 18px;
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.65;
+}
+.unit-list{
+ list-style:none;
+ counter-reset:unit;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px 22px;
+ padding:0;
+ margin:0;
+}
+.unit-item{
+ counter-increment:unit;
+ display:flex;
+ align-items:baseline;
+ gap:12px;
+ min-width:0;
+ padding:9px 0;
+ border-bottom:1px solid var(--line);
+ color:var(--ink);
+ font-size:13px;
+ line-height:1.45;
+}
+.unit-number{
+ flex:0 0 78px;
+ color:var(--coral);
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:.1em;
+ white-space:nowrap;
+}
+.unit-title{display:block;min-width:0}
+.study-method{margin:24px 0}
+.study-method h2{margin:0 0 14px;font-size:22px;letter-spacing:-.04em}
+.study-method ol{padding-left:22px}
+.study-method li{padding:5px 0;color:var(--ink);font-size:13px;line-height:1.6}
+.page-navigation{display:flex;justify-content:space-between;gap:12px;margin:24px 0}
+.site-footer{padding:24px 0 36px;text-align:center;color:var(--muted);font-size:10px;letter-spacing:.08em}
+.route-link{display:block;text-decoration:none;transition:transform .18s,box-shadow .18s}
+.route-link:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.route-link>b{display:inline-block;margin-top:18px;color:var(--field);font-size:11px}
+.overview-list{padding-left:22px}
+.overview-list li{padding:8px 0;font-size:13px;line-height:1.6}
+@media(max-width:700px){
+ .unit-list{grid-template-columns:1fr}
+ .page-navigation{flex-direction:column}
+ .page-navigation .btn{width:100%;text-align:center}
+}
+
+
+
+.course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 24px}
+.stage-card{background:var(--paper2);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 8px 25px rgba(18,43,53,.045)}
+.stage-card h2{margin:0 0 12px;color:var(--ink);font-size:clamp(21px,2.2vw,27px);letter-spacing:-.04em;line-height:1.15}
+.stage-card>p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+.route-link{display:block;position:relative;text-decoration:none;color:inherit;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.route-link:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.route-link:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.route-link>b{display:inline-block;margin-top:18px;color:var(--field);font-size:11px}
+.overview-list{padding-left:22px}
+.overview-list li{padding:8px 0;font-size:13px;line-height:1.6}
+.site-footer{padding:24px 0 36px;text-align:center;color:var(--muted);font-size:10px;letter-spacing:.08em}
+@media(max-width:800px){.course-grid{grid-template-columns:1fr}}
+
+</style>
+</head><body>
+<header class="topbar">
+ <div class="brand"><div class="brandmark">✳</div><div>THE LEARNING PITCH<small>B1–B2 · SELF-DIRECTED GRAMMAR SEASON</small></div></div>
+ <nav class="top-actions"><a class="quietbtn" href="course-foundations.html">Start studying</a></nav>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-top"><span class="eyebrow">YOUR PERSONAL STUDY SPACE</span><span class="season-tag">145 UNITS · 16 GRAMMAR DOMAINS</span></div>
+ <h1>Knowledge is a game<br>you learn to <span>tell.</span></h1>
+ <p class="hero-copy">A structured route through B1–B2 grammar. Work independently, build precise understanding and learn to explain the grammar—not just recognise the correct answer.</p>
+ <div class="hero-bottom">
+  <div class="principle"><strong>THE LEARNING PRINCIPLE</strong><br>Contact → Understand → Tell → Find the gaps → Rebuild.<br>Use the book as your main reference and your notebook as a record of your thinking.</div>
+  <div class="hero-stats"><div class="stat"><b>03</b><small>Study phases</small></div><div class="stat"><b>16</b><small>Grammar domains</small></div><div class="stat"><b>145</b><small>Book units</small></div></div>
+ </div>
+</section>
+<section class="section-head"><div><h2>Choose your study phase</h2><p>These pages are independent and can be opened directly from your file manager.</p></div><span class="pill">OFFLINE EDITION</span></section>
+<section class="course-grid">
+ <a class="panel stage-card route-link" href="course-foundations.html"><div class="match-kicker">PHASE 01 · FOUNDATIONS</div><h2>Foundations</h2><p>Build reliable control of sentence structure, questions, nouns and reference.</p><b>Open foundations →</b></a>
+ <a class="panel stage-card route-link" href="course-intermediate.html"><div class="match-kicker">PHASE 02 · INTERMEDIATE</div><h2>Intermediate</h2><p>Extend control across aspect, future meaning, modality, description and prepositions.</p><b>Open intermediate →</b></a>
+ <a class="panel stage-card route-link" href="course-consolidation.html"><div class="match-kicker">PHASE 03 · CONSOLIDATION</div><h2>Consolidation</h2><p>Integrate complex clauses, voice, reporting, verb patterns, cohesion and phrasal verbs.</p><b>Open consolidation →</b></a>
+</section>
+<section class="panel">
+ <h2>Suggested route at a glance</h2>
+ <ol class="overview-list">
+  <li><b>Foundations:</b> Present and past → Questions and auxiliary verbs → Articles and nouns → Pronouns and determiners.</li>
+  <li><b>Intermediate:</b> Present perfect and past → Future → Modals → Adjectives and adverbs → Prepositions.</li>
+  <li><b>Consolidation:</b> If and wish → Passive → Reported speech → -ing and to → Relative clauses → Conjunctions → Phrasal verbs.</li>
+ </ol>
+ <p class="hint">The route is a recommended pedagogical order, not a restriction. You may revisit any phase or unit whenever your understanding requires it.</p>
+</section>
+<section class="panel">
+ <h2>How to study each unit</h2>
+ <p>Use <i>English Grammar in Use</i> (Raymond Murphy, B1–B2) as your core reference. For each unit, read carefully, copy the explanation, reconstruct the examples from memory, create contrasting examples of your own and write a concise explanation without consulting the book.</p>
+ <p>Prioritise accuracy. Move forward when you can explain both the form and the meaning, including the limits of the rule.</p>
+</section>
+<footer class="site-footer">THE LEARNING PITCH · OFFLINE PROTOTYPE</footer>
+</main>
+</body></html>
