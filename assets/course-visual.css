@@ -138,3 +138,45 @@ body[data-course] .section-head>.pill{float:right;margin-top:8px}
  body[data-course] .section-head .hub-intro{grid-template-columns:1fr}
  body[data-course] .section-head>.pill{float:none;display:inline-block;margin-top:8px}
 }
+
+
+/* Compact, purposeful Study Sequence navigation: domains are destinations. */
+body[data-course] .section-head{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+ min-height:0;height:auto;padding:15px 18px 16px;overflow:visible
+}
+body[data-course] .section-head>div{flex:1 1 auto;min-width:0}
+body[data-course] .section-head>.pill{flex:0 0 auto;align-self:flex-end;margin:0 0 2px}
+body[data-course] .section-head .hub-intro{margin:10px 0 9px}
+body[data-course] .section-head .hub-jump{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+ gap:9px;margin:10px 0 0;padding:0
+}
+body[data-course] .section-head .hub-jump a{
+ min-height:48px;display:flex;align-items:center;gap:10px;
+ padding:7px 11px;border:2px solid #9b6a32;border-radius:10px;
+ background:linear-gradient(180deg,#fff0a8,#ffc84b);
+ box-shadow:0 3px 0 #805126,0 5px 9px rgba(2,24,42,.18);
+ color:#17334e;font-size:10px;font-weight:950;line-height:1.2;
+ text-decoration:none;white-space:normal;transition:transform .15s,filter .15s
+}
+body[data-course] .section-head .hub-jump a:hover,
+body[data-course] .section-head .hub-jump a:focus-visible{
+ transform:translateY(-2px);filter:brightness(1.06);outline:3px solid #fff1a8;outline-offset:2px
+}
+body[data-course] .domain-nav-icon{
+ width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;
+ border:1px solid #fff0a8;border-radius:8px;
+ background:linear-gradient(#1a78a9,#0b4168);
+ box-shadow:0 2px 0 #082b48;color:#fff;font-size:16px
+}
+@media(max-width:700px){
+ body[data-course] .section-head{display:block}
+ body[data-course] .section-head>.pill{display:inline-block;margin-top:12px}
+ body[data-course] .section-head .hub-jump{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ body[data-course] .section-head .hub-jump{grid-template-columns:1fr}
+}
+html{scroll-behavior:smooth}
+body[data-course] .domain-accordion{scroll-margin-top:88px}

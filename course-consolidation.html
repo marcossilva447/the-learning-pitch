@@ -690,4 +690,37 @@
 })();
 </script>
 
+
+<script id="tlp-domain-navigation">
+(()=>{
+ const nav=document.querySelector('.section-head .hub-jump');
+ if(!nav)return;
+ const icons=['⌛','💬','📚','🧭','🔮','🧩','⚙️'];
+ const links=[...nav.querySelectorAll('a')];
+ links.forEach((link,index)=>{
+  const icon=document.createElement('span');
+  icon.className='domain-nav-icon';
+  icon.setAttribute('aria-hidden','true');
+  icon.textContent=icons[index%icons.length];
+  link.prepend(icon);
+  link.setAttribute('aria-label','Open study domain: '+link.textContent.trim());
+  link.addEventListener('click',event=>{
+   const targetId=link.getAttribute('href');
+   const hubCard=targetId&&document.querySelector(targetId);
+   const accordion=hubCard&&hubCard.closest('details.domain-accordion');
+   if(!accordion)return;
+   event.preventDefault();
+   accordion.open=true;
+   const summary=accordion.querySelector('summary');
+   requestAnimationFrame(()=>{
+    summary.scrollIntoView({behavior:'smooth',block:'start'});
+    summary.setAttribute('tabindex','-1');
+    summary.focus({preventScroll:true});
+   });
+   history.replaceState(null,'',targetId);
+  });
+ });
+})();
+</script>
+
 </body></html>
