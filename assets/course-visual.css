@@ -24,7 +24,11 @@ body[data-course="consolidation"]{
  background-attachment:fixed;
 }
 
-body[data-course]{background:linear-gradient(180deg,#dff2fa 0,#f5f2e8 420px,#f5f2e8 100%);color:#17334e}
+body[data-course]{background-color:#dff2fa;color:#17334e}
+body[data-course="foundations"]{background-image:linear-gradient(rgba(218,242,255,.32),rgba(224,246,216,.34)),url("island-foundations.jpg")}
+body[data-course="intermediate"]{background-image:linear-gradient(rgba(218,242,255,.32),rgba(224,246,216,.34)),url("island-intermediate.jpg")}
+body[data-course="consolidation"]{background-image:linear-gradient(rgba(218,242,255,.32),rgba(224,246,216,.34)),url("island-consolidation.jpg")}
+body[data-course]{background-position:center top;background-size:cover;background-attachment:fixed}
 body[data-course] .topbar{height:auto;min-height:62px;padding:9px clamp(12px,3vw,42px);gap:12px;background:linear-gradient(180deg,#0b2948,#123d63);border-bottom:4px solid #f4c94f;box-shadow:0 4px 0 rgba(5,25,46,.24);color:#fff}
 body[data-course] .brand{color:#fff;letter-spacing:.1em;font-size:11px}
 body[data-course] .brandmark{background:linear-gradient(#ffe46f,#e9a923);color:#12395a;border:2px solid #fff2ae;border-radius:9px;box-shadow:0 2px 0 #8c5a20;transform:none}
@@ -104,3 +108,33 @@ body[data-course] .page-navigation a{padding:8px 12px;border:2px solid #12395a;b
 body[data-course] .site-footer{border-top:2px solid #b9cbd2;color:#607488}
 @media(max-width:850px){body[data-course] .domain-content{grid-template-columns:1fr}body[data-course] .domain-content .domain-stage-card{order:0}body[data-course] .domain-content .domain-hub-card{order:1}}
 @media(max-width:650px){body[data-course] .topbar{align-items:center}body[data-course] .top-actions{order:3;width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:3px 1px 6px}body[data-course] #tlp-game-hud{margin-left:auto}body[data-course] main.course-content{padding:12px 10px 40px}body[data-course] .course-hero{min-height:220px;padding:20px 16px;background-position:center}body[data-course] .course-hero .hero-bottom{gap:12px}body[data-course] .course-hero .hero-stats{gap:5px}body[data-course] .course-hero .stat{min-width:78px;padding:7px}body[data-course] .course-hero .stat b{font-size:17px}body[data-course] .hub-intro{grid-template-columns:1fr}body[data-course] .hub-route{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-course] .domain-summary{padding:10px;align-items:center}body[data-course] .domain-summary-meta{flex-direction:row;align-items:center}body[data-course] .domain-description{max-width:58vw}body[data-course] .domain-content{padding:8px;gap:8px}body[data-course] .domain-content .domain-stage-card,body[data-course] .domain-content .domain-hub-card{padding:10px}body[data-course] .unit-number{flex-basis:60px;font-size:7px}body[data-course] .unit-title{font-size:9px}body[data-course] .tlp-unit-reorder button{width:21px;height:21px}}
+
+/* Shared Learning Hub treatment across all three islands */
+body[data-course] .section-head{display:block}
+body[data-course] .section-head>div{min-width:0}
+body[data-course] .section-head .hub-intro{
+ display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr);
+ gap:12px;margin:12px 0 8px;align-items:stretch
+}
+body[data-course] .section-head .hub-intro .eyebrow,
+body[data-course] .section-head .hub-intro .match-kicker{
+ display:block;color:#ffe17a;font-size:9px;letter-spacing:.14em;font-weight:900
+}
+body[data-course] .section-head .hub-intro h2{
+ color:#fff;font-family:Georgia,serif;font-size:17px;margin:4px 0;text-shadow:0 1px 2px #12395a
+}
+body[data-course] .section-head .hub-intro p{
+ color:#e4f5ff;font-size:10px;line-height:1.5;margin:4px 0
+}
+body[data-course] .section-head .hub-intro p b{color:#fff1a8}
+body[data-course] .section-head .hub-jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+body[data-course] .section-head .hub-jump a{
+ display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #76502f;border-radius:7px;
+ background:linear-gradient(#ffe88e,#ffc94c);box-shadow:0 2px 0 #9a673b;color:#17334e;
+ font-size:9px;font-weight:900;text-decoration:none
+}
+body[data-course] .section-head>.pill{float:right;margin-top:8px}
+@media(max-width:650px){
+ body[data-course] .section-head .hub-intro{grid-template-columns:1fr}
+ body[data-course] .section-head>.pill{float:none;display:inline-block;margin-top:8px}
+}

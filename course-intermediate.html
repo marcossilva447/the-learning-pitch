@@ -95,14 +95,13 @@
 <header class="topbar"><a class="brand" href="index.html"><span class="brandmark">✦</span><span>THE LEARNING PITCH<small>ENGLISH ADVENTURE WORLD</small></span></a><nav class="top-actions"><a href="index.html">World map</a><a href="course-foundations.html">Foundations</a><a href="course-intermediate.html">Intermediate</a><a href="course-consolidation.html">Consolidation</a></nav><div id="tlp-game-hud"><div class="tlp-hud-chip">🪙 <strong id="tlp-game-coins">0</strong></div><div class="tlp-hud-chip">⭐ <strong id="tlp-game-stars">0</strong></div></div></header>
 <main class="course-content">
 <section class="course-hero hero"><div class="eyebrow">RECOMMENDED STUDY SEQUENCE · PHASE 02</div><h1>Intermediate Season.</h1><p>Extend control across aspect, future meaning, modality, description and prepositional patterns.</p><div class="hero-bottom"><div class="principle">MISSION BRIEFING · Study each unit, understand the rule, and explain it in your own words.</div><div class="hero-stats"><div class="stat"><b>62</b><small>Units in this phase</small></div><div class="stat"><b>5</b><small>Grammar domains</small></div><div class="stat"><b>145</b><small>Units in full season</small></div></div></div></section>
-<section class="hub-intro" id="learning-hub">
+<section class="section-head"><div><h2>Study sequence</h2><p>Follow the domains in the order shown. Every unit is a study destination, not a test.</p><section class="hub-intro" id="learning-hub">
 <div><span class="match-kicker">THE LEARNING HUB · INTERMEDIATE SEASON</span><h2>Study beyond the page.</h2><p>Each grammar domain now has a small learning ecosystem: a video or visual explanation, a reliable reading, listening or cultural input, and a production task. Use the links as complementary material; <b>English Grammar in Use remains the spine of the sequence.</b></p></div>
 <div class="hub-route"><b>THE LEARNING LOOP</b><span>1 · Meet the idea</span><span>2 · Study the rule</span><span>3 · Notice it in context</span><span>4 · Produce it</span><span>5 · Explain the boundary</span></div>
 </section>
 <nav aria-label="Learning hub domains" class="hub-jump">
 <a href="#hub-present">Present perfect &amp; past</a><a href="#hub-future">Future</a><a href="#hub-modals">Modals</a><a href="#hub-adjectives">Adjectives &amp; adverbs</a><a href="#hub-prepositions">Prepositions</a>
-</nav>
-<section class="section-head"><div><h2>Study sequence</h2><p>Follow the domains in the order shown. Every unit is a study destination, not a test.</p></div><span class="pill">PHASE 02 OF 3</span></section>
+</nav></div><span class="pill">PHASE 02 OF 3</span></section>
 <section class="domain-accordion-list">
 <details class="domain-accordion" data-domain="present-perfect-and-past"><summary class="domain-summary"><span class="domain-summary-main"><span class="domain-kicker">UNITS 007–018</span><span class="domain-title">Present perfect and past</span><span class="domain-description">Connect past events, present relevance, duration and previous habits.</span></span><span class="domain-summary-meta"><span class="domain-count" data-total="12">0 / 12 complete</span><span class="domain-chevron">＋</span></span></summary><div class="domain-content"><section class="panel stage-card domain-stage-card">
 <div class="match-kicker">02 · UNITS 7–18</div>
@@ -199,7 +198,10 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
   const total=document.getElementById('homeOverallCount'),fill=document.getElementById('homeOverallFill'),p=document.getElementById('homeOverallPct');if(total)total.textContent=`${done.size}/145`;if(fill)fill.style.width=pct(done.size,145)+'%';if(p)p.textContent=pct(done.size,145)+'% complete';
   Object.entries(phaseUnits).forEach(([k,arr])=>{const el=document.getElementById('home-'+k);if(el)el.textContent=`${count(arr)}/${arr.length}`;});
  };
- document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');if(e.target.checked&&typeof window.tlpRewardUnit==='function')window.tlpRewardUnit(phaseKey,n);if(typeof window.tlpRegisterStudyDay==='function')window.tlpRegisterStudyDay();render();});
+ document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');if(typeof window.tlpRewardUnit==='function'){
+   if(e.target.checked)window.tlpRewardUnit(phaseKey,n);
+   else window.tlpRevokeUnitReward(phaseKey,n);
+  }if(typeof window.tlpRegisterStudyDay==='function')window.tlpRegisterStudyDay();render();});
  const home=document.getElementById('home-progress');if(home){home.innerHTML=`<h2>Your learning progress</h2><p>Your completed units are shared across all three phases on this browser.</p><div class="progress-panel-top" style="margin-top:12px"><strong id="homeOverallCount">${done.size}/145</strong><strong id="homeOverallPct">${pct(done.size,145)}% complete</strong></div><div class="progress-track"><div class="progress-fill" id="homeOverallFill" style="width:${pct(done.size,145)}%"></div></div><div class="home-progress-grid"><div class="home-progress-item"><b id="home-foundations">${count(phaseUnits.foundations)}/${phaseUnits.foundations.length}</b><small>Foundations</small></div><div class="home-progress-item"><b id="home-intermediate">${count(phaseUnits.intermediate)}/${phaseUnits.intermediate.length}</b><small>Intermediate</small></div><div class="home-progress-item"><b id="home-consolidation">${count(phaseUnits.consolidation)}/${phaseUnits.consolidation.length}</b><small>Consolidation</small></div></div><p style="margin-top:12px">Progress is stored locally; it does not sync between devices.</p><button type="button" class="progress-reset" id="resetProgress">Reset all progress</button>`;}
  document.addEventListener('click',e=>{if(e.target.id!=='resetProgress')return;if(confirm('Reset all completed-unit marks on this browser? This cannot be undone.')){done.clear();save(done);render();}});
  render();
@@ -485,6 +487,15 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
   try{localStorage.setItem(XP_LEDGER,JSON.stringify(getArr(COIN_LEDGER)))}catch(e){}
  }
  const render=()=>{if($('tlp-game-coins'))$('tlp-game-coins').textContent=getNum(COINS).toLocaleString();if($('tlp-game-stars'))$('tlp-game-stars').textContent=getNum(STARS).toLocaleString()};
+ const renderXP=()=>{
+  const totalXP=getArr(XP_LEDGER).length*25;
+  let remaining=totalXP,level=1,required=300;
+  while(remaining>=required){remaining-=required;level++;required+=25;}
+  const levelEl=$('tlp-level'),xpEl=$('tlp-xp'),fill=$('tlp-xp-fill');
+  if(levelEl)levelEl.textContent='Level '+level;
+  if(xpEl)xpEl.textContent=remaining+' / '+required+' XP';
+  if(fill)fill.style.width=Math.max(0,Math.min(100,remaining/required*100))+'%';
+ };
  window.tlpRewardUnit=(phase,unit)=>{
   const id=String(phase||'phase')+':'+String(unit);
   const coinLedger=getArr(COIN_LEDGER),xpLedger=getArr(XP_LEDGER);
@@ -497,9 +508,27 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
    coinLedger.push(id);
    try{localStorage.setItem(COIN_LEDGER,JSON.stringify(coinLedger));set(COINS,getNum(COINS)+75);changed=true}catch(e){return false}
   }
-  render();
+  render();renderXP();
   if(typeof window.tlpUpdateAdventureXP==='function')window.tlpUpdateAdventureXP();
   return changed;
+ };
+ window.tlpRevokeUnitReward=(phase,unit)=>{
+  const id=String(phase||'phase')+':'+String(unit);
+  const coinLedger=getArr(COIN_LEDGER),xpLedger=getArr(XP_LEDGER);
+  const nextCoins=coinLedger.filter(item=>item!==id);
+  const nextXP=xpLedger.filter(item=>item!==id);
+  const coinChanged=nextCoins.length!==coinLedger.length;
+  const xpChanged=nextXP.length!==xpLedger.length;
+  try{
+   if(coinChanged){
+    localStorage.setItem(COIN_LEDGER,JSON.stringify(nextCoins));
+    set(COINS,Math.max(0,getNum(COINS)-75));
+   }
+   if(xpChanged)localStorage.setItem(XP_LEDGER,JSON.stringify(nextXP));
+  }catch(e){return false}
+  render();renderXP();
+  if(typeof window.tlpUpdateAdventureXP==='function')window.tlpUpdateAdventureXP();
+  return coinChanged||xpChanged;
  };
  const panel=$('tlp-game-settings-panel'),btn=$('tlp-game-settings-button');
  let settings={opacity:96,volume:35,music:false};
@@ -527,7 +556,7 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
   gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);
   osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audio.currentTime+duration+.02);
  };
- const startMusic=async()=>{
+ const startMusic=async()=>{if(localStorage.getItem('the-learning-pitch-muted-v1')==='1')return false;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!audio){audio=new AC();masterGain=audio.createGain();masterGain.gain.value=settings.volume/100;masterGain.connect(audio.destination)}
   await audio.resume();settings.music=true;$('tlp-music-toggle').textContent='Stop music';
@@ -542,9 +571,10 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
   await startMusic();
  };
  const stopMusic=()=>{settings.music=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(masterGain)masterGain.gain.setTargetAtTime(0,audio.currentTime,.04);$('tlp-music-toggle').textContent='Play music';saveSettings()};
+ window.tlpStopMusic=stopMusic;
  $('tlp-music-toggle').addEventListener('click',async()=>{if(settings.music){stopMusic()}else{if(masterGain)masterGain.gain.value=settings.volume/100;await startMusic()}});
  if(settings.music){settings.music=false;saveSettings();$('tlp-music-toggle').textContent='Play music'}
- render();
+ render();renderXP();
  window.addEventListener('storage',e=>{if([COINS,STARS].includes(e.key))render()});
 })();
 </script><script id="tlp-domain-accordions">
@@ -650,4 +680,43 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
   refresh();
  });
 })();
-</script></body></html>
+</script>
+<script id="tlp-floating-sound-control">
+(()=>{
+ if(document.getElementById('tlp-floating-sound'))return;
+ const key='the-learning-pitch-muted-v1';
+ let muted=localStorage.getItem(key)==='1';
+ const button=document.createElement('button');
+ button.id='tlp-floating-sound';
+ button.type='button';
+ button.setAttribute('aria-label',muted?'Unmute music':'Mute music');
+ button.title=muted?'Turn music on':'Mute music';
+ button.textContent=muted?'🔇':'🔊';
+ Object.assign(button.style,{
+  position:'fixed',right:'18px',bottom:'92px',zIndex:'10020',
+  width:'48px',height:'48px',border:'3px solid #ffdc68',borderRadius:'50%',
+  background:'linear-gradient(#1d6695,#092b4a)',color:'#fff',
+  boxShadow:'0 4px 0 #061d34,0 5px 14px rgba(0,0,0,.25)',
+  fontSize:'21px',fontWeight:'900',cursor:'pointer',
+  display:'grid',placeItems:'center'
+ });
+ button.addEventListener('click',async()=>{
+  const musicButton=document.getElementById('tlp-music-toggle');
+  if(!muted){
+   muted=true;localStorage.setItem(key,'1');
+   if(window.tlpStopMusic)window.tlpStopMusic();
+   else if(musicButton&&musicButton.textContent.toLowerCase().includes('stop'))musicButton.click();
+  }else{
+   muted=false;localStorage.setItem(key,'0');
+   if(window.tlpStartMusicFromPrivacy)await window.tlpStartMusicFromPrivacy();
+   else if(musicButton)musicButton.click();
+  }
+  button.textContent=muted?'🔇':'🔊';
+  button.title=muted?'Turn music on':'Mute music';
+  button.setAttribute('aria-label',muted?'Unmute music':'Mute music');
+ });
+ document.body.appendChild(button);
+})();
+</script>
+
+</body></html>
