@@ -719,4 +719,32 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 })();
 </script>
 
+
+<script id="tlp-study-streak">
+(()=>{
+ const ACCESS='the-learning-pitch-access-days-v1',ACTIVITY='the-learning-pitch-study-days-v1',META='the-learning-pitch-streak-meta-v1';
+ const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?[...new Set(v.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort():[]}catch(e){return[]}};
+ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const today=localDate(),access=read(ACCESS);if(!access.includes(today)){access.push(today);access.sort();write(ACCESS,access)}
+ const activity=read(ACTIVITY);
+ const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000)};
+ const meta=(()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return{}}})();
+ let current=0,best=Number(meta.best)||0;
+ if(access.length){current=1;for(let i=access.length-1;i>0;i--){const gap=dayNum(access[i])-dayNum(access[i-1]);if(gap===1)current++;else if(gap>1)break}best=Math.max(best,current)}
+ write(META,{best});
+ const el=id=>document.getElementById(id);
+ if(el('tlp-streak-current')){
+  el('tlp-streak-current').textContent=current;el('tlp-streak-best').textContent=best;el('tlp-streak-total').textContent=access.length;el('tlp-streak-activity').textContent=activity.length;
+  el('tlp-streak-message').textContent=current===1?'A new streak begins. Come back tomorrow to keep it going.':`You're building consistency. Keep your streak alive tomorrow.`;
+  const cal=el('tlp-streak-calendar'),now=new Date();for(let i=29;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const cell=document.createElement('div');cell.className='tlp-streak-day'+(access.includes(key)?' access':'')+(activity.includes(key)?' study':'')+(key===today?' today':'');cell.textContent=d.getDate();cell.title=key+(activity.includes(key)?' · Study activity':access.includes(key)?' · Access':' · No access');cal.append(cell)}
+ }
+ document.addEventListener('change',e=>{
+  if(!e.target.matches('input[type=checkbox]'))return;
+  const days=read(ACTIVITY);if(!days.includes(today)){days.push(today);days.sort();write(ACTIVITY,days)}
+  const count=el('tlp-streak-activity');if(count)count.textContent=days.length;
+ });
+})();
+</script>
+
 </body></html>
