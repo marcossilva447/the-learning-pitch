@@ -28,3 +28,11 @@ Right-click anywhere on a course page and choose “Add a note here”. Notes ar
 
 ## Personal contextual notes
 Right-click anywhere on a course page and choose “Add a note here”. Notes are linked to the nearby content with a dynamic SVG connector. Drag the note to reposition it; the connector follows. Notes are stored in this browser using localStorage and are listed on the homepage under “My Notes”. They do not synchronize between browsers or devices.
+
+
+## Floating Study Timer
+A draggable timer is available on the homepage and all three course phases. It supports preset focus sessions (5–50 minutes), custom sessions (1–180 minutes), pause/resume/reset, and a five-minute break. Timer state is stored locally in the browser and uses a timestamp-based countdown so it remains accurate when the tab is inactive or the page is refreshed.
+
+
+### Timer visibility fix
+The timer styles are embedded directly in each HTML page (rather than only in the separate CSS assets), so the floating launcher and timer panel render on GitHub Pages and when opening the pages locally.

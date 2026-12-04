@@ -10,3 +10,33 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:11px
 .sortlist{display:grid;gap:7px;list-style:none;margin:15px 0 0;padding:0}.sortitem{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:grab;user-select:none;touch-action:pan-y}.sortitem:active{cursor:grabbing}.sortitem.dragging{opacity:.4;border:1px dashed var(--green2)}.handle{font-size:18px;color:#93a09c}.rank{font-size:11px;font-weight:900;color:#b65a48;width:22px}.topic{flex:1;font-weight:650;font-size:14px}.tag{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#738087}.sortitem.over{border-color:var(--coral);background:#fff8f3}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.notice{font-size:12px;color:var(--muted);min-height:18px;margin-top:10px}.foot{font-size:11px;color:#879196;line-height:1.6;margin-top:22px}
 @media(max-width:560px){body{padding:12px}.profile{flex-wrap:wrap}.profile .btn{margin-left:55px}.row{flex-direction:column}.tag{display:none}}
+
+
+/* Floating Study Timer */
+.tlp-timer-launch{position:fixed;left:18px;bottom:18px;z-index:10020;border:1px solid #d9c46e;background:#f6e79b;color:#24333a;border-radius:999px;padding:11px 15px;font:800 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 7px 22px #182b3526;cursor:pointer}
+.tlp-timer-launch:hover{filter:brightness(1.03);transform:translateY(-1px)}
+.tlp-timer{position:fixed;left:18px;bottom:68px;width:290px;z-index:10021;background:#fff7c9;border:1px solid #d7c36d;border-radius:16px;box-shadow:0 15px 42px #122b3530;color:#24333a;font:12px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+.tlp-timer[hidden]{display:none}
+.tlp-timer header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f5e89d;border-bottom:1px solid #e5d789;cursor:grab;user-select:none}
+.tlp-timer header:active{cursor:grabbing}
+.tlp-timer-title{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.tlp-timer-head-actions{display:flex;gap:5px}
+.tlp-timer button{font:inherit;cursor:pointer}
+.tlp-timer-head-actions button{border:0;background:transparent;color:#24333a;font-weight:900;padding:2px 5px}
+.tlp-timer-body{padding:14px}
+.tlp-timer-clock{text-align:center;font-size:42px;line-height:1.1;font-weight:850;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+.tlp-timer-status{text-align:center;color:#69777a;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.tlp-timer-progress{height:6px;background:#e8dfb8;border-radius:99px;overflow:hidden;margin:0 0 13px}
+.tlp-timer-progress span{display:block;height:100%;width:0;background:#28665d;transition:width .2s linear}
+.tlp-timer-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tlp-timer-presets button,.tlp-timer-actions button,.tlp-timer-custom button{border:1px solid #d9d2ad;border-radius:9px;background:#fffdf2;color:#26383e;padding:8px 5px;font-size:10px;font-weight:800}
+.tlp-timer-presets button.active{background:#173f45;color:#fff;border-color:#173f45}
+.tlp-timer-custom{display:flex;gap:7px;align-items:center;margin-top:10px}
+.tlp-timer-custom label{font-size:10px;color:#687477;white-space:nowrap}
+.tlp-timer-custom input{width:72px;min-width:0;border:1px solid #d9d2ad;border-radius:8px;padding:7px;background:#fffdf2;color:#24333a;font:12px Inter,system-ui,sans-serif}
+.tlp-timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.tlp-timer-actions button.primary{background:#1b514d;color:white;border-color:#1b514d}
+.tlp-timer-actions button:disabled{opacity:.45;cursor:not-allowed}
+.tlp-timer-break{width:100%;margin-top:7px;border:0!important;background:transparent!important;color:#53686a!important;text-decoration:underline;font-size:10px!important}
+.tlp-timer-message{min-height:16px;margin-top:8px;text-align:center;color:#687477;font-size:10px}
+@media(max-width:480px){.tlp-timer{left:10px;bottom:62px;width:min(290px,calc(100vw - 20px))}.tlp-timer-launch{left:10px;bottom:10px}}
