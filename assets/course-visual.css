@@ -180,3 +180,21 @@ body[data-course] .domain-nav-icon{
 }
 html{scroll-behavior:smooth}
 body[data-course] .domain-accordion{scroll-margin-top:88px}
+
+/* Readable Learning Hub copy on the parchment card */
+body[data-course] .section-head .hub-intro .eyebrow,
+body[data-course] .section-head .hub-intro .match-kicker{
+ color:#a84f32 !important;
+ text-shadow:none !important;
+}
+body[data-course] .section-head .hub-intro h2{
+ color:#173653 !important;
+ text-shadow:none !important;
+}
+body[data-course] .section-head .hub-intro p{
+ color:#38536b !important;
+ text-shadow:none !important;
+}
+body[data-course] .section-head .hub-intro p b{
+ color:#173653 !important;
+}
