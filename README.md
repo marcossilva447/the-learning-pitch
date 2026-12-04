@@ -1,19 +1,21 @@
-# The Learning Pitch — Learning Hub Editor + Full Reset
+# The Learning Pitch — Factory Reset Update
 
-This update extends the consolidated four-page static site. It preserves the existing 145 units, phase structure, progress tracker, contextual notes and floating study timer.
+This update preserves the current platform and adds a more comprehensive factory reset.
 
-## Local Learning Hub editing
-Every resource card inside a Learning Hub now has:
-- **Edit** — change category/label, title, description and URL.
-- **Replace** — keep the card in place and enter a new title and URL; description and category can also be filled in.
-- **Restore original** — restore that card's original curated content.
+## Restore factory settings
+The discreet footer control is now labelled **Restore factory settings**. It uses a two-step confirmation, including typing `RESET`, before proceeding.
 
-Changes are saved in this browser using localStorage. They do not change the GitHub files and do not sync to another browser/device. Original content remains embedded in the site and can be restored card by card.
+It removes locally stored Learning Pitch data from this browser:
+- Unit completion and progress.
+- Contextual notes and saved study responses.
+- Study Timer settings and state.
+- Learning Hub title, description, category and URL customizations.
+- Drag-and-drop grid/card arrangements.
+- Other Learning Pitch-owned local preferences.
 
-## Discreet full platform reset
-A small **Reset platform data** control appears below the footer on each page. After confirmation, it clears all `the-learning-pitch-*` local data: completed units, personal notes, timer settings and Learning Hub customizations. The page reloads with the original content.
+The reset checks the platform's storage namespaces (`the-learning-pitch-*` and `tlp-*`) across localStorage and sessionStorage. It also removes namespaced IndexedDB databases and Cache Storage entries, if any exist, and service workers scoped to this project path, if any are registered. It does not clear unrelated browser storage or modify the GitHub repository.
+
+After reset, the page reloads with original site content and default arrangement. This affects only the current browser/device. It cannot erase customizations saved in another browser/device.
 
 ## Install
-Extract the ZIP and upload/replace the four HTML files and `assets/` folder in the GitHub repository, preserving the folder structure. Test locally first by opening `index.html`.
-
-No server, database or external service is required.
+Extract the ZIP, test `index.html` locally, then upload/replace the four HTML files and `assets/` folder in GitHub while preserving folder structure. No server or external service is required.

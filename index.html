@@ -338,6 +338,28 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 .tlp-platform-reset:hover{color:#9a5146;opacity:1}
 @media(max-width:600px){.tlp-hub-edit{grid-template-columns:1fr}.tlp-hub-edit .wide,.tlp-hub-edit .tlp-edit-actions,.tlp-hub-edit .tlp-edit-error{grid-column:1}}
 </style>
+<style>
+/* Discreet context menu and user-sortable grids */
+.tlp-context-menu{position:fixed;z-index:100000;min-width:190px;padding:6px;background:#fffdf7;border:1px solid #d8ded4;border-radius:11px;box-shadow:0 12px 34px rgba(20,43,39,.18);color:#203a35;font:12px/1.4 inherit}
+.tlp-context-menu button{display:block;width:100%;padding:9px 11px;border:0;border-radius:7px;background:transparent;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.tlp-context-menu button:hover,.tlp-context-menu button:focus{background:#edf2e9;outline:none}
+.tlp-context-menu .muted{color:#8b7151}
+.tlp-context-menu .separator{height:1px;margin:4px 5px;background:#e6e8df}
+.tlp-edit-popover{position:fixed;z-index:100001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;padding:17px;background:#fffdf7;border:1px solid #d6ded4;border-radius:15px;box-shadow:0 18px 60px rgba(10,30,27,.25);color:#203a35;font:12px/1.45 inherit}
+.tlp-edit-popover h3{margin:0 0 12px;font-size:15px}
+.tlp-edit-popover label{display:grid;gap:5px;margin:9px 0;color:#68776e;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.tlp-edit-popover input,.tlp-edit-popover textarea{box-sizing:border-box;width:100%;padding:9px;border:1px solid #ccd7ce;border-radius:8px;background:white;color:#203a35;font:12px inherit}
+.tlp-edit-popover textarea{min-height:65px;resize:vertical}
+.tlp-edit-popover .actions{display:flex;justify-content:flex-end;gap:7px;margin-top:13px}
+.tlp-edit-popover button{padding:8px 12px;border:1px solid #ccd7ce;border-radius:8px;background:white;color:#30483f;font:700 10px inherit;cursor:pointer}
+.tlp-edit-popover button.primary{background:#173c3b;color:white;border-color:#173c3b}
+.tlp-sortable-grid>.tlp-dragging{opacity:.35}
+.tlp-sortable-grid>.tlp-drag-over{outline:2px dashed #b99a54;outline-offset:3px}
+.tlp-sortable-grid>.tlp-sortable-item{cursor:grab}
+.tlp-sortable-grid>.tlp-sortable-item:active{cursor:grabbing}
+.tlp-sort-hint{position:fixed;z-index:99990;right:12px;bottom:12px;padding:6px 9px;border:1px solid #d8ded4;border-radius:8px;background:rgba(255,253,247,.94);color:#748077;font:10px inherit;pointer-events:none;opacity:0;transition:opacity .2s}
+.tlp-sort-hint.show{opacity:1}
+</style>
 </head><body>
 <header class="topbar">
 <div class="brand"><div class="brandmark">✳</div><div>THE LEARNING PITCH<small>B1–B2 · SELF-DIRECTED GRAMMAR SEASON</small></div></div>
@@ -508,85 +530,144 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 <script id="tlp-hub-editor">
 (()=>{
  const STORE='the-learning-pitch-hub-customizations-v1';
+ const ORDER='the-learning-pitch-grid-orders-v1';
  const page=location.pathname.split('/').pop()||'index.html';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const read=()=>{try{const v=JSON.parse(localStorage.getItem(STORE)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
- const write=o=>{try{localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}};
+ const read=(key)=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+ const write=(key,o)=>{try{localStorage.setItem(key,JSON.stringify(o));return true}catch(e){return false}};
  const originals=new Map();
  const resources=[...document.querySelectorAll('.learning-hub-card .resource-link')];
  resources.forEach((a,i)=>{
   const hub=a.closest('.learning-hub-card');
   const id=page+'::'+(hub?.id||'hub')+'::'+i;
-  const kind=a.querySelector('.resource-kind');
-  const title=a.querySelector('b');
-  const desc=a.querySelector('small');
-  const original={title:title?.textContent?.trim()||'',description:desc?.textContent?.trim()||'',category:kind?.textContent?.trim()||'RESOURCE',url:a.getAttribute('href')||''};
-  originals.set(id,original);
-  a.dataset.tlpResourceId=id;
-  const saved=read()[id];
-  if(saved)apply(a,saved);
-  const tools=document.createElement('div');tools.className='tlp-hub-tools';
-  tools.innerHTML='<button type="button" data-hub-edit>✎ Edit</button><button type="button" data-hub-replace>↻ Replace</button><button type="button" class="tlp-restore" data-hub-restore>Restore original</button>';
-  a.insertAdjacentElement('afterend',tools);
-  tools.querySelector('[data-hub-edit]').addEventListener('click',()=>openForm(a,original,false));
-  tools.querySelector('[data-hub-replace]').addEventListener('click',()=>openForm(a,original,true));
-  tools.querySelector('[data-hub-restore]').addEventListener('click',()=>{
-   if(!confirm('Restore the original title, description, category and link for this resource?'))return;
-   const all=read();delete all[id];write(all);apply(a,original);
-  });
+  const original={title:a.querySelector('b')?.textContent?.trim()||'',description:a.querySelector('small')?.textContent?.trim()||'',category:a.querySelector('.resource-kind')?.textContent?.trim()||'RESOURCE',url:a.getAttribute('href')||''};
+  originals.set(id,original);a.dataset.tlpResourceId=id;
+  const saved=read(STORE)[id];if(saved)apply(a,saved);
+  a.addEventListener('contextmenu',e=>{e.preventDefault();showMenu(e.clientX,e.clientY,a,original)});
  });
- function apply(a,data){
+ function apply(a,d){
   const k=a.querySelector('.resource-kind'),b=a.querySelector('b'),s=a.querySelector('small');
-  if(k)k.textContent=data.category||'RESOURCE';
-  if(b)b.textContent=data.title||'Untitled resource';
-  if(s)s.textContent=data.description||'';
-  a.href=data.url||'#';
-  a.target='_blank';a.rel='noopener';
-  a.title=data.title||'Open resource';
+  if(k)k.textContent=d.category||'RESOURCE';if(b)b.textContent=d.title||'Untitled resource';if(s)s.textContent=d.description||'';
+  a.href=d.url||'#';a.target='_blank';a.rel='noopener';a.title=d.title||'Open resource';
  }
- function openForm(a,original,replace){
-  a.parentElement.querySelectorAll('.tlp-hub-edit').forEach(x=>x.remove());
-  const id=a.dataset.tlpResourceId,cur=read()[id]||original;
-  const form=document.createElement('form');form.className='tlp-hub-edit';
-  form.innerHTML=`
-   <label>Card label / category<input name="category" maxlength="24" value="${esc(cur.category)}" placeholder="READ, WATCH, LISTEN…"></label>
-   <label>Title<input name="title" maxlength="150" required value="${replace?'':esc(cur.title)}" placeholder="Resource title"></label>
-   <label class="wide">Description<textarea name="description" maxlength="300" placeholder="Short explanation (optional)">${replace?'':esc(cur.description)}</textarea></label>
-   <label class="wide">Content link (URL)<input name="url" type="url" required value="${replace?'':esc(cur.url)}" placeholder="https://…"></label>
-   <div class="tlp-edit-error" role="alert"></div>
-   <div class="tlp-edit-actions"><button type="button" data-cancel>Cancel</button><button class="primary" type="submit">${replace?'Save replacement':'Save changes'}</button></div>`;
-  a.insertAdjacentElement('afterend',form);
-  form.querySelector('[name="title"]').focus();
-  form.querySelector('[data-cancel]').addEventListener('click',()=>form.remove());
-  form.addEventListener('submit',e=>{
-   e.preventDefault();
-   const data=Object.fromEntries(new FormData(form).entries());
-   data.title=data.title.trim();data.category=data.category.trim()||'RESOURCE';data.description=data.description.trim();data.url=data.url.trim();
-   let parsed;try{parsed=new URL(data.url)}catch(_){}
-   if(!data.title||!parsed||!['http:','https:'].includes(parsed.protocol)){
-    form.querySelector('.tlp-edit-error').textContent='Enter a title and a valid http:// or https:// link.';return;
-   }
-   const all=read();all[id]=data;
-   if(!write(all)){form.querySelector('.tlp-edit-error').textContent='The browser could not save this change. Check local storage settings.';return}
-   apply(a,data);form.remove();
+ let menu=null,pop=null;
+ function closeMenu(){menu?.remove();menu=null}
+ function showMenu(x,y,a,original){
+  closeMenu();menu=document.createElement('div');menu.className='tlp-context-menu';menu.setAttribute('role','menu');
+  menu.innerHTML='<button data-action="edit">Edit resource…</button><button data-action="replace">Replace resource…</button><div class="separator"></div><button class="muted" data-action="restore">Restore original</button>';
+  document.body.append(menu);const r=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+  menu.addEventListener('click',e=>{
+   const action=e.target.closest('button')?.dataset.action;if(!action)return;closeMenu();
+   if(action==='restore'){if(confirm('Restore the original title, description, category and link for this resource?')){const all=read(STORE);delete all[a.dataset.tlpResourceId];write(STORE,all);apply(a,original)}} 
+   else openEditor(a,original,action==='replace');
   });
  }
+ document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target))closeMenu()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeEditor()}});
+ function closeEditor(){pop?.remove();pop=null}
+ function openEditor(a,original,replace){
+  closeEditor();const id=a.dataset.tlpResourceId,cur=read(STORE)[id]||original;
+  pop=document.createElement('form');pop.className='tlp-edit-popover';pop.setAttribute('aria-label','Edit Learning Hub resource');
+  pop.innerHTML=`<h3>${replace?'Replace resource':'Edit resource'}</h3>
+   <label>Category<input name="category" maxlength="24" value="${esc(cur.category)}"></label>
+   <label>Title<input name="title" maxlength="150" required value="${replace?'':esc(cur.title)}" placeholder="Resource title"></label>
+   <label>Description<textarea name="description" maxlength="300" placeholder="Optional description">${replace?'':esc(cur.description)}</textarea></label>
+   <label>Content link<input name="url" type="url" required value="${replace?'':esc(cur.url)}" placeholder="https://…"></label>
+   <div class="error" role="alert" style="color:#a44236;min-height:14px"></div>
+   <div class="actions"><button type="button" data-cancel>Cancel</button><button type="submit" class="primary">Save</button></div>`;
+  document.body.append(pop);pop.querySelector('[data-cancel]').onclick=closeEditor;pop.querySelector('[name=title]').focus();
+  pop.addEventListener('submit',e=>{
+   e.preventDefault();const d=Object.fromEntries(new FormData(pop).entries());d.title=d.title.trim();d.category=d.category.trim()||'RESOURCE';d.description=d.description.trim();d.url=d.url.trim();
+   let u;try{u=new URL(d.url)}catch(_){}
+   if(!d.title||!u||!['http:','https:'].includes(u.protocol)){pop.querySelector('.error').textContent='Enter a title and a valid http:// or https:// link.';return}
+   const all=read(STORE);all[id]=d;if(!write(STORE,all)){pop.querySelector('.error').textContent='Could not save in this browser.';return}
+   apply(a,d);closeEditor();
+  });
+ }
+ // Reorder direct cards within every visual grid. Stable keys are based on each card's content.
+ const grids=[...document.querySelectorAll('.course-grid,.resource-grid,.home-progress-grid')];
+ const stableText=el=>(el.querySelector('h2,h3,b,.unit-title')?.textContent||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,120);
+ grids.forEach((grid,gi)=>{
+  const children=[...grid.children].filter(el=>el.nodeType===1);
+  if(children.length<2)return;
+  const gridKey=page+'::'+[...grid.classList].sort().join('.')+'::'+gi;
+  grid.classList.add('tlp-sortable-grid');
+  children.forEach((el,i)=>{el.classList.add('tlp-sortable-item');el.dataset.tlpSortKey=stableText(el)||String(i);el.draggable=true});
+  const saved=read(ORDER)[gridKey];
+  if(Array.isArray(saved)&&saved.length){const map=new Map(children.map(el=>[el.dataset.tlpSortKey,el]));saved.forEach(k=>{const el=map.get(k);if(el){grid.append(el);map.delete(k)}});map.forEach(el=>grid.append(el))}
+  let dragged=null;
+  grid.addEventListener('dragstart',e=>{
+   const item=e.target.closest('.tlp-sortable-item');if(!item||item.parentElement!==grid)return;dragged=item;item.classList.add('tlp-dragging');
+   e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',item.dataset.tlpSortKey);
+  });
+  grid.addEventListener('dragover',e=>{
+   if(!dragged)return;e.preventDefault();const target=e.target.closest('.tlp-sortable-item');if(!target||target.parentElement!==grid||target===dragged)return;
+   const box=target.getBoundingClientRect(),after=(e.clientY-box.top)>box.height/2||(Math.abs(e.clientY-box.top-box.height/2)<box.height*.25&&e.clientX>box.left+box.width/2);
+   grid.insertBefore(dragged,after?target.nextSibling:target);
+  });
+  grid.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();saveOrder();});
+  grid.addEventListener('dragend',()=>{dragged?.classList.remove('tlp-dragging');dragged=null;grid.querySelectorAll('.tlp-drag-over').forEach(x=>x.classList.remove('tlp-drag-over'));saveOrder()});
+  function saveOrder(){const all=read(ORDER);all[gridKey]=[...grid.children].filter(el=>el.classList.contains('tlp-sortable-item')).map(el=>el.dataset.tlpSortKey);write(ORDER,all)}
+ });
+ // A quiet cue; right-click on Learning Hub resources opens the editing menu.
+ const hint=document.createElement('div');hint.className='tlp-sort-hint';hint.textContent='Drag cards to reorganize · Right-click a Hub resource to edit';document.body.append(hint);
+ setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),5200);
 })();
 </script>
 <script id="tlp-platform-reset">
 (()=>{
  const footer=document.querySelector('footer.site-footer');
  if(!footer||document.getElementById('tlp-reset-platform'))return;
- const btn=document.createElement('button');btn.type='button';btn.id='tlp-reset-platform';btn.className='tlp-platform-reset';btn.textContent='Reset platform data';
- btn.title='Reset local progress, notes, timer and Learning Hub changes';
+ const btn=document.createElement('button');btn.type='button';btn.id='tlp-reset-platform';btn.className='tlp-platform-reset';btn.textContent='Restore factory settings';
+ btn.title='Erase all locally stored Learning Pitch data and restore the original platform state';
  footer.insertAdjacentElement('afterend',btn);
- btn.addEventListener('click',()=>{
-  const ok=confirm('Reset the entire Learning Pitch on this browser? This permanently clears study progress, personal notes, timer settings and all Learning Hub customizations.');
+ const isOwnedKey=k=>typeof k==='string'&&(k.startsWith('the-learning-pitch-')||k.startsWith('tlp-'));
+ const removeWebStorage=storage=>{
+  const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isOwnedKey(k))keys.push(k)}
+  keys.forEach(k=>storage.removeItem(k));return keys.length;
+ };
+ async function removeOwnedBrowserData(){
+  let removed={local:0,session:0,databases:0,caches:0,workers:0};
+  try{removed.local=removeWebStorage(localStorage)}catch(e){}
+  try{removed.session=removeWebStorage(sessionStorage)}catch(e){}
+  // Remove only IndexedDB databases whose names belong to this platform.
+  try{
+   if(indexedDB.databases){
+    const dbs=await indexedDB.databases();
+    for(const db of dbs){if(db.name&&isOwnedKey(db.name)){await new Promise(resolve=>{const req=indexedDB.deleteDatabase(db.name);req.onsuccess=req.onerror=req.onblocked=()=>resolve()});removed.databases++}}
+   }
+  }catch(e){}
+  // Remove only Cache Storage entries with a Learning Pitch namespace.
+  try{
+   if('caches' in window){for(const name of await caches.keys()){if(isOwnedKey(name)){await caches.delete(name);removed.caches++}}}
+  }catch(e){}
+  // Remove only service workers registered within this GitHub Pages project path.
+  try{
+   if('serviceWorker' in navigator){
+    const registrations=await navigator.serviceWorker.getRegistrations();
+    const projectPath=location.pathname.replace(/[^/]*$/,'');
+    for(const reg of registrations){
+     const scopePath=new URL(reg.scope).pathname;
+     if(scopePath===projectPath||scopePath.startsWith(projectPath)){
+      await reg.unregister();removed.workers++;
+     }
+    }
+   }
+  }catch(e){}
+  return removed;
+ }
+ btn.addEventListener('click',async()=>{
+  const ok=confirm(
+   'RESTORE FACTORY SETTINGS?\n\nThis will permanently erase all Learning Pitch data saved in this browser, including:\n\n' +
+   '• Completed-unit progress\n• Personal notes and saved study responses\n• Study Timer settings/state\n• Learning Hub edits and replacement links\n• Custom card and grid arrangements\n• Other locally saved Learning Pitch preferences\n\nThe original site content and default layout will return. This does not change the GitHub files or affect other browsers/devices.\n\nContinue?'
+  );
   if(!ok)return;
-  const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('the-learning-pitch-'))keys.push(k)}
-  keys.forEach(k=>localStorage.removeItem(k));
-  try{sessionStorage.removeItem('tlp-open-note')}catch(e){}
-  alert('Platform data has been reset. The original Learning Hub content will be restored.');
+  const phrase=prompt('Final confirmation: type RESET to restore factory settings.');
+  if(phrase!=='RESET'){if(phrase!==null)alert('Reset cancelled. The confirmation text did not match.');return}
+  btn.disabled=true;btn.textContent='Restoring…';
+  await removeOwnedBrowserData();
+  alert('Factory settings restored. The page will now reload with the original content and default arrangement.');
   location.reload();
  });
 })();
