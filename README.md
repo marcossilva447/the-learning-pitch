@@ -16,3 +16,7 @@ Open `index.html` locally or publish the repository with GitHub Pages.
 ## Link curation
 
 Grammar references use topic-specific pages where available. YouTube cards open either a verified individual video or a focused search for the exact grammar domain; search cards are explicitly labelled as searches, not as a single preselected video. External resources require an internet connection.
+
+## Study progress
+
+The three course pages include completion checkboxes for all 145 units. Progress is saved automatically with the browser's `localStorage` and is shared between the site's pages on the same browser and device. No account or server is required. Progress does not synchronize between devices or browsers and may be lost if the browser's site data is cleared. The home page shows the overall and phase totals; the reset control clears all saved completion marks on that browser.

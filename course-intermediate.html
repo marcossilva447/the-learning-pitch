@@ -240,6 +240,30 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 .save-state{font-size:9px;color:var(--field)}
 @media(max-width:760px){.hub-intro{grid-template-columns:1fr}.resource-grid{grid-template-columns:1fr}.hub-heading{flex-direction:column}.hub-badge{align-self:start}}
 
+
+/* Persistent study progress */
+.progress-panel{margin:18px 0 28px;padding:18px 20px;background:#e8eee7;border:1px solid #d1ddd2;border-radius:18px;color:var(--ink)}
+.progress-panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.progress-panel h2{font-size:16px;margin:0 0 4px}.progress-panel p{font-size:11px;color:var(--muted);margin:0}
+.progress-total{font-size:22px;font-weight:900;color:var(--field)}
+.progress-track{height:9px;background:#d4ddd5;border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.progress-fill{height:100%;width:0;background:var(--field2);border-radius:99px;transition:width .2s}
+.progress-meta{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:var(--muted)}
+.progress-reset{border:1px solid #c5d0c6;background:#fffdf7;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:750;color:var(--ink)}
+.unit-item{display:flex!important;align-items:center;gap:10px;}
+.unit-item .unit-number{flex:0 0 auto}
+.unit-item .unit-title{flex:1;min-width:0}
+.unit-done{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:9px;font-weight:750;color:var(--field);cursor:pointer;white-space:nowrap}
+.unit-done input{width:16px;height:16px;accent-color:var(--field);cursor:pointer}
+.unit-item.is-complete .unit-title{text-decoration:line-through;text-decoration-color:#91aaa0;color:#788984}
+.unit-item.is-complete{background:rgba(138,200,180,.10)}
+.home-progress{margin:0 0 22px;padding:18px 20px;background:#e8eee7;border:1px solid #d1ddd2;border-radius:18px}
+.home-progress h2{font-size:17px;margin:0 0 5px}.home-progress p{font-size:11px;color:var(--muted);margin:0}
+.home-progress-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.home-progress-item{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:12px}
+.home-progress-item b{display:block;font-size:16px}.home-progress-item small{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:650px){.home-progress-grid{grid-template-columns:1fr}.unit-done{font-size:8px}.unit-item{gap:6px}}
+
 </style>
 </head><body>
 <header class="topbar">
@@ -256,6 +280,7 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 <div class="hero-stats"><div class="stat"><b>62</b><small>Units in this phase</small></div><div class="stat"><b>5</b><small>Grammar domains</small></div><div class="stat"><b>145</b><small>Units in full season</small></div></div>
 </div>
 </section>
+
 <section class="hub-intro" id="learning-hub">
 <div><span class="match-kicker">THE LEARNING HUB · INTERMEDIATE SEASON</span><h2>Study beyond the page.</h2><p>Each grammar domain now has a small learning ecosystem: a video or visual explanation, a reliable reading, listening or cultural input, and a production task. Use the links as complementary material; <b>English Grammar in Use remains the spine of the sequence.</b></p></div>
 <div class="hub-route"><b>THE LEARNING LOOP</b><span>1 · Meet the idea</span><span>2 · Study the rule</span><span>3 · Notice it in context</span><span>4 · Produce it</span><span>5 · Explain the boundary</span></div>
@@ -342,4 +367,34 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
  button.addEventListener('click',()=>{try{localStorage.setItem('tlp-'+id,field.value);state.textContent='Saved on this device.';}catch(e){state.textContent='Storage unavailable in this browser.';}});
 });
 </script>
+
+<script>
+(()=>{
+ const KEY='the-learning-pitch-progress-v1';
+ const phaseUnits={"foundations": [1, 2, 3, 4, 5, 6, 49, 50, 51, 52, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91], "intermediate": [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "consolidation": [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 93, 94, 95, 96, 97, 113, 114, 115, 116, 117, 118, 119, 120, 137, 138, 139, 140, 141, 142, 143, 144, 145]};
+ const phaseLabels={foundations:'Foundations',intermediate:'Intermediate',consolidation:'Consolidation'};
+ const phaseKey=location.pathname.includes('course-foundations')?'foundations':location.pathname.includes('course-intermediate')?'intermediate':location.pathname.includes('course-consolidation')?'consolidation':null;
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return new Set(Array.isArray(v)?v.filter(n=>Number.isInteger(n)&&n>=1&&n<=145):[])}catch(e){return new Set()}};
+ const save=set=>{try{localStorage.setItem(KEY,JSON.stringify([...set].sort((a,b)=>a-b)));return true}catch(e){return false}};
+ let done=read();
+ const count=arr=>arr.filter(n=>done.has(n)).length;
+ const pct=(n,total)=>total?Math.round(n/total*100):0;
+ if(phaseKey){
+  const units=phaseUnits[phaseKey];
+  const panel=`<section class="progress-panel" aria-label="Study progress"><div class="progress-panel-top"><div><h2>Your study progress</h2><p>Checked units are saved automatically in this browser.</p></div><div class="progress-total" id="phaseProgressCount">${count(units)}/${units.length}</div></div><div class="progress-track"><div class="progress-fill" id="phaseProgressFill" style="width:${pct(count(units),units.length)}%"></div></div><div class="progress-meta"><span id="phaseProgressPct">${pct(count(units),units.length)}% of this phase</span><span id="overallProgress">${done.size}/145 units overall</span></div></section>`;
+  document.querySelector('.hero')?.insertAdjacentHTML('afterend',panel);
+  document.querySelectorAll('.unit-item').forEach(li=>{const numEl=li.querySelector('.unit-number');if(!numEl)return;const m=numEl.textContent.match(/\d+/);if(!m)return;const n=Number(m[0]);const label=document.createElement('label');label.className='unit-done';label.innerHTML=`<input type="checkbox" data-unit="${n}" aria-label="Mark unit ${String(n).padStart(3,'0')} as completed"><span>Done</span>`;li.appendChild(label);});
+ }
+ const render=()=>{done=read();document.querySelectorAll('[data-unit]').forEach(input=>{const n=Number(input.dataset.unit);input.checked=done.has(n);input.closest('.unit-item')?.classList.toggle('is-complete',input.checked)});
+  if(phaseKey){const units=phaseUnits[phaseKey],n=count(units),total=units.length;const c=document.getElementById('phaseProgressCount'),f=document.getElementById('phaseProgressFill'),q=document.getElementById('phaseProgressPct'),o=document.getElementById('overallProgress');if(c)c.textContent=`${n}/${total}`;if(f)f.style.width=pct(n,total)+'%';if(q)q.textContent=pct(n,total)+'% of this phase';if(o)o.textContent=`${done.size}/145 units overall`;}
+  const total=document.getElementById('homeOverallCount'),fill=document.getElementById('homeOverallFill'),p=document.getElementById('homeOverallPct');if(total)total.textContent=`${done.size}/145`;if(fill)fill.style.width=pct(done.size,145)+'%';if(p)p.textContent=pct(done.size,145)+'% complete';
+  Object.entries(phaseUnits).forEach(([k,arr])=>{const el=document.getElementById('home-'+k);if(el)el.textContent=`${count(arr)}/${arr.length}`;});
+ };
+ document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');render();});
+ const home=document.getElementById('home-progress');if(home){home.innerHTML=`<h2>Your learning progress</h2><p>Your completed units are shared across all three phases on this browser.</p><div class="progress-panel-top" style="margin-top:12px"><strong id="homeOverallCount">${done.size}/145</strong><strong id="homeOverallPct">${pct(done.size,145)}% complete</strong></div><div class="progress-track"><div class="progress-fill" id="homeOverallFill" style="width:${pct(done.size,145)}%"></div></div><div class="home-progress-grid"><div class="home-progress-item"><b id="home-foundations">${count(phaseUnits.foundations)}/${phaseUnits.foundations.length}</b><small>Foundations</small></div><div class="home-progress-item"><b id="home-intermediate">${count(phaseUnits.intermediate)}/${phaseUnits.intermediate.length}</b><small>Intermediate</small></div><div class="home-progress-item"><b id="home-consolidation">${count(phaseUnits.consolidation)}/${phaseUnits.consolidation.length}</b><small>Consolidation</small></div></div><p style="margin-top:12px">Progress is stored locally; it does not sync between devices.</p><button type="button" class="progress-reset" id="resetProgress">Reset all progress</button>`;}
+ document.addEventListener('click',e=>{if(e.target.id!=='resetProgress')return;if(confirm('Reset all completed-unit marks on this browser? This cannot be undone.')){done.clear();save(done);render();}});
+ render();
+})();
+</script>
+
 </body></html>
