@@ -1,5 +1,29 @@
 /* THE LEARNING PITCH — Adventure World course-page visual system */
 :root{--aw-ink:#09243f;--aw-blue:#087fc4;--aw-gold:#ffdc68;--aw-brown:#76502f;--aw-paper:#fff8e8;--aw-line:#d6bd88}
+
+/* Individual island landscapes across the complete course page */
+body[data-course="foundations"]{
+ background-color:#9bdcf5;
+ background-image:linear-gradient(rgba(218,242,255,.42),rgba(224,246,216,.48)),url("island-foundations.jpg");
+ background-position:center top;
+ background-size:cover;
+ background-attachment:fixed;
+}
+body[data-course="intermediate"]{
+ background-color:#9bdcf5;
+ background-image:linear-gradient(rgba(218,242,255,.40),rgba(224,246,216,.46)),url("island-intermediate.jpg");
+ background-position:center top;
+ background-size:cover;
+ background-attachment:fixed;
+}
+body[data-course="consolidation"]{
+ background-color:#9bdcf5;
+ background-image:linear-gradient(rgba(218,242,255,.40),rgba(224,246,216,.46)),url("island-consolidation.jpg");
+ background-position:center top;
+ background-size:cover;
+ background-attachment:fixed;
+}
+
 body[data-course]{background:linear-gradient(180deg,#dff2fa 0,#f5f2e8 420px,#f5f2e8 100%);color:#17334e}
 body[data-course] .topbar{height:auto;min-height:62px;padding:9px clamp(12px,3vw,42px);gap:12px;background:linear-gradient(180deg,#0b2948,#123d63);border-bottom:4px solid #f4c94f;box-shadow:0 4px 0 rgba(5,25,46,.24);color:#fff}
 body[data-course] .brand{color:#fff;letter-spacing:.1em;font-size:11px}
