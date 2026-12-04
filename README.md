@@ -20,3 +20,11 @@ Grammar references use topic-specific pages where available. YouTube cards open 
 ## Study progress
 
 The three course pages include completion checkboxes for all 145 units. Progress is saved automatically with the browser's `localStorage` and is shared between the site's pages on the same browser and device. No account or server is required. Progress does not synchronize between devices or browsers and may be lost if the browser's site data is cleared. The home page shows the overall and phase totals; the reset control clears all saved completion marks on that browser.
+
+
+## Personal contextual notes
+Right-click anywhere on a course page and choose “Add a note here”. Notes are linked to the nearby content with a dynamic SVG connector. Drag the note to reposition it; the connector follows. Notes are stored in this browser using localStorage and are listed on the homepage under “My Notes”. They do not synchronize between browsers or devices.
+
+
+## Personal contextual notes
+Right-click anywhere on a course page and choose “Add a note here”. Notes are linked to the nearby content with a dynamic SVG connector. Drag the note to reposition it; the connector follows. Notes are stored in this browser using localStorage and are listed on the homepage under “My Notes”. They do not synchronize between browsers or devices.

@@ -265,6 +265,22 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 @media(max-width:650px){.home-progress-grid{grid-template-columns:1fr}.unit-done{font-size:8px}.unit-item{gap:6px}}
 
 </style>
+<style>
+/* Contextual notes */
+.tlp-note-layer{position:absolute;inset:0;z-index:9000;pointer-events:none;overflow:visible}
+.tlp-note-lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.tlp-note-card{position:absolute;width:248px;min-height:126px;background:#fff3a8;border:1px solid #d8c66b;border-radius:10px;box-shadow:0 5px 18px rgba(30,40,30,.18);pointer-events:auto;color:#29342e;font:13px/1.45 system-ui,sans-serif;z-index:2}
+.tlp-note-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;background:rgba(180,148,34,.13);border-bottom:1px solid rgba(130,110,35,.22);cursor:grab;touch-action:none;user-select:none;font-size:11px;font-weight:800;letter-spacing:.04em}
+.tlp-note-card header:active{cursor:grabbing}.tlp-note-card .tlp-note-actions{display:flex;gap:4px}.tlp-note-card button{border:0;background:transparent;color:#29342e;cursor:pointer;border-radius:5px;padding:2px 5px;font:inherit}.tlp-note-card button:hover{background:rgba(0,0,0,.08)}
+.tlp-note-card textarea{display:block;width:calc(100% - 18px);min-height:76px;margin:8px 9px 5px;padding:7px;resize:vertical;border:1px solid rgba(130,110,35,.3);border-radius:6px;background:rgba(255,255,255,.48);color:#29342e;font:13px/1.45 system-ui,sans-serif;box-sizing:border-box;outline-color:#8c7830}
+.tlp-note-card footer{padding:0 9px 8px;font-size:10px;color:#756a39;display:flex;justify-content:space-between;gap:6px}
+.tlp-note-line{fill:none;stroke:#a18b38;stroke-width:1.8;stroke-dasharray:5 4;opacity:.9}.tlp-note-dot{fill:#a18b38;stroke:#fff8c8;stroke-width:2}
+.tlp-note-menu{position:absolute;z-index:10001;min-width:150px;padding:5px;background:#fffdf5;border:1px solid #d7ddcf;border-radius:9px;box-shadow:0 6px 22px rgba(0,0,0,.17);font:13px system-ui,sans-serif}
+.tlp-note-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px;border-radius:6px;color:#29342e;cursor:pointer}.tlp-note-menu button:hover{background:#edf1e8}
+.tlp-note-launch{position:fixed;right:18px;bottom:18px;z-index:8999;border:1px solid #b8c7b9;border-radius:999px;background:#263d35;color:#fff;padding:10px 14px;font:700 12px system-ui,sans-serif;box-shadow:0 4px 14px #0002;cursor:pointer}
+.tlp-notes-summary{margin:22px 0;padding:18px;border:1px solid #d6dfd4;border-radius:15px;background:#f1f4ed;color:#263d35}.tlp-notes-summary h2{margin:0 0 5px}.tlp-notes-summary p{margin:0 0 12px;color:#66746b;font-size:12px}.tlp-notes-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.tlp-notes-list a{display:block;text-decoration:none;padding:11px;border:1px solid #d9dfd5;border-radius:9px;background:#fffdf7;color:#263d35}.tlp-notes-list a b{display:block;font-size:12px;margin-bottom:4px}.tlp-notes-list a span{display:block;font-size:11px;color:#69766e;overflow-wrap:anywhere}.tlp-notes-empty{font-size:12px;color:#68766d}
+@media(max-width:600px){.tlp-note-card{width:min(248px,calc(100vw - 30px))}.tlp-note-launch{right:10px;bottom:10px}}
+</style>
 </head><body>
 <header class="topbar">
 <div class="brand"><div class="brandmark">✳</div><div>THE LEARNING PITCH<small>B1–B2 · SELF-DIRECTED GRAMMAR SEASON</small></div></div>
@@ -362,4 +378,42 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 })();
 </script>
 
+<script>
+(()=>{
+ const KEY='the-learning-pitch-context-notes-v1';
+ const page=location.pathname.split('/').pop()||'index.html';
+ const pageNames={'index.html':'Home','course-foundations.html':'Foundations','course-intermediate.html':'Intermediate','course-consolidation.html':'Consolidation'};
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+ const write=items=>{try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){return false}};
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const slug=s=>(s||'section').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,42)||'section';
+ let serial=0;
+ document.querySelectorAll('h1,h2,h3,h4,p,li,.unit-item,.learning-hub-card,.panel,.hero,.hub-task,.resource-link,main').forEach(el=>{if(!el.dataset.tlpAnchor){serial++;el.dataset.tlpAnchor='a-'+serial+'-'+slug(el.innerText||el.textContent)}});
+ const layer=document.createElement('div');layer.className='tlp-note-layer';layer.setAttribute('aria-label','Personal notes');
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('tlp-note-lines');svg.setAttribute('aria-hidden','true');layer.append(svg);document.body.append(layer);
+ const menu=document.createElement('div');menu.className='tlp-note-menu';menu.hidden=true;menu.innerHTML='<button type="button">＋ Add a note here</button>';document.body.append(menu);
+ const launcher=document.createElement('button');launcher.type='button';launcher.className='tlp-note-launch';launcher.textContent='＋ Add note';launcher.title='Add a note to the current page';document.body.append(launcher);
+ let pending=null;
+ const getTarget=(anchor)=>document.querySelector(`[data-tlp-anchor="${CSS.escape(anchor)}"]`);
+ const anchorData=(el,x,y)=>{const r=el.getBoundingClientRect();return {anchor:el.dataset.tlpAnchor||'a-main',ax:Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width))),ay:Math.max(0,Math.min(1,(y-r.top)/Math.max(1,r.height))),ref:(el.innerText||el.textContent||'Page').trim().replace(/\s+/g,' ').slice(0,90)}};
+ const findAnchor=(x,y)=>{let el=document.elementFromPoint(x,y);if(!el||el.closest('.tlp-note-layer,.tlp-note-menu,.tlp-note-launch'))el=document.querySelector('main')||document.body;return el.closest('h1,h2,h3,h4,p,li,.unit-item,.learning-hub-card,.panel,.hero,.hub-task,.resource-link')||el.closest('main')||document.body};
+ const docPoint=(el,ax,ay)=>{const r=el.getBoundingClientRect();return {x:scrollX+r.left+r.width*ax,y:scrollY+r.top+r.height*ay}};
+ const update=()=>{const notes=read().filter(n=>n.page===page);const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);const w=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML='';layer.querySelectorAll('.tlp-note-card').forEach(n=>n.remove());
+  notes.forEach(n=>{const target=getTarget(n.anchor);if(!target)return;const p=docPoint(target,n.ax,n.ay);const left=Math.max(8,p.x+n.dx),top=Math.max(8,p.y+n.dy);const card=document.createElement('article');card.className='tlp-note-card';card.dataset.id=n.id;card.style.left=left+'px';card.style.top=top+'px';card.innerHTML=`<header><span>✎ PERSONAL NOTE</span><span class="tlp-note-actions"><button type="button" data-act="min" aria-label="Minimize">−</button><button type="button" data-act="del" aria-label="Delete">×</button></span></header><textarea aria-label="Note content" placeholder="Write your observation, question or example…">${esc(n.text)}</textarea><footer><span>${esc(n.ref||'Page reference')}</span><span>Saved on this device</span></footer>`;layer.append(card);
+   const x1=p.x,y1=p.y,x2=left+12,y2=top+18;const mid=(x1+x2)/2;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`);path.setAttribute('class','tlp-note-line');svg.append(path);const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',x1);dot.setAttribute('cy',y1);dot.setAttribute('r',4);dot.setAttribute('class','tlp-note-dot');svg.append(dot);
+   card.querySelector('textarea').addEventListener('input',e=>{const all=read(),item=all.find(x=>x.id===n.id);if(item){item.text=e.target.value;write(all)}});
+   card.querySelector('[data-act="del"]').addEventListener('click',()=>{if(confirm('Delete this note?')){write(read().filter(x=>x.id!==n.id));update();renderDashboard()}});
+   card.querySelector('[data-act="min"]').addEventListener('click',()=>{card.classList.toggle('is-min');const ta=card.querySelector('textarea'),ft=card.querySelector('footer');const hidden=ta.hidden;ta.hidden=!hidden;ft.hidden=!hidden;card.style.minHeight=hidden?'126px':'0';card.style.width=hidden?'248px':'160px'});
+   const handle=card.querySelector('header');let start=null;handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,left,top};handle.setPointerCapture(e.pointerId)});handle.addEventListener('pointermove',e=>{if(!start)return;const nx=Math.max(4,start.left+e.clientX-start.x),ny=Math.max(4,start.top+e.clientY-start.y);card.style.left=nx+'px';card.style.top=ny+'px';const path=svg.querySelectorAll('.tlp-note-line')[notes.indexOf(n)];if(path){const x2=nx+12,y2=ny+18,mid=(p.x+x2)/2;path.setAttribute('d',`M ${p.x} ${p.y} C ${mid} ${p.y}, ${mid} ${y2}, ${x2} ${y2}`)}});const finish=()=>{if(!start)return;const dx=parseFloat(card.style.left)-p.x,dy=parseFloat(card.style.top)-p.y;const all=read(),item=all.find(x=>x.id===n.id);if(item){item.dx=dx;item.dy=dy;write(all)}start=null};handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
+  });
+ };
+ const create=(x,y)=>{const el=findAnchor(x,y),a=anchorData(el,x,y),p=docPoint(el,a.ax,a.ay);const item={id:'note-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),page,anchor:a.anchor,ax:a.ax,ay:a.ay,dx:28,dy:24,ref:a.ref,text:''};const all=read();all.push(item);if(write(all)){update();renderDashboard();setTimeout(()=>{const card=layer.querySelector(`[data-id="${item.id}"] textarea`);card?.focus()},30)}else alert('The browser could not save this note. Check its storage settings.')};
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('.tlp-note-card'))return;e.preventDefault();pending={x:e.clientX,y:e.clientY};menu.style.left=Math.min(e.clientX,innerWidth-180)+'px';menu.style.top=Math.min(e.clientY,innerHeight-55)+'px';menu.hidden=false});menu.querySelector('button').addEventListener('click',()=>{if(pending)create(pending.x,pending.y);menu.hidden=true});document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.hidden=true});launcher.addEventListener('click',()=>{const x=Math.min(innerWidth-30,Math.max(20,innerWidth*.55)),y=Math.min(innerHeight-30,Math.max(100,innerHeight*.35));create(x,y)});
+ const renderDashboard=()=>{const host=document.getElementById('tlp-notes-dashboard');if(!host)return;const all=read();host.innerHTML='<h2>My Notes</h2><p>Your personal annotations across all three learning phases. Notes are stored in this browser.</p>'+(all.length?'<div class="tlp-notes-list">'+all.map(n=>`<a href="${esc(n.page)}#${encodeURIComponent(n.anchor)}" data-note-go="${esc(n.id)}"><b>${esc(pageNames[n.page]||n.page)} · ${esc(n.ref||'Page note')}</b><span>${esc(n.text||'Empty note — open to continue writing')}</span></a>`).join('')+'</div>':'<div class="tlp-notes-empty">No notes yet. Right-click anywhere on a course page and choose “Add a note here”.</div>')};
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-note-go]');if(a){const n=read().find(x=>x.id===a.dataset.noteGo);if(n){try{sessionStorage.setItem('tlp-open-note',n.id)}catch(e){}}}});
+ window.addEventListener('resize',update);window.addEventListener('scroll',()=>{}, {passive:true});if('ResizeObserver'in window){new ResizeObserver(()=>update()).observe(document.body)}
+ update();renderDashboard();
+ const openId=(()=>{try{return sessionStorage.getItem('tlp-open-note')}catch(e){return null}})();if(openId){try{sessionStorage.removeItem('tlp-open-note')}catch(e){}setTimeout(()=>{const c=layer.querySelector(`[data-id="${openId}"] textarea`);if(c){c.focus();c.scrollIntoView({behavior:'smooth',block:'center'})}},250)}
+})();
+</script>
 </body></html>
