@@ -22,7 +22,7 @@ a{color:inherit}
 #tlp-game-settings-panel label{display:block;margin:12px 0 5px}
 main{max-width:1500px;margin:auto;padding:18px clamp(10px,2.4vw,34px) 80px}
 .hero{position:relative}
-.home-map{min-height:clamp(590px,65vw,850px);position:relative;overflow:hidden;border:5px solid #123a5d;border-radius:24px;background:#1386c9 url('assets/adventure-world.png') center center/cover no-repeat;box-shadow:0 9px 0 #0a2b48,0 18px 32px #12476b55}
+.home-map{min-height:clamp(590px,65vw,850px);position:relative;overflow:hidden;border:5px solid #123a5d;border-radius:24px;background:#1386c9 url('adventure-world.png') center center/cover no-repeat;box-shadow:0 9px 0 #0a2b48,0 18px 32px #12476b55}
 .home-map:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,38,65,.35),transparent 38%,transparent 80%,rgba(5,38,65,.1));pointer-events:none}
 .map-brand{position:absolute;top:20px;left:24px;z-index:2;color:#fff;text-shadow:3px 3px #0c3154;font-size:clamp(27px,4vw,48px);font-weight:1000;line-height:.95;letter-spacing:-.04em}
 .map-brand small{display:block;font-size:12px;letter-spacing:.13em;margin-top:9px;color:#ffdf65}
