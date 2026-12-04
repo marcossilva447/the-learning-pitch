@@ -17,3 +17,10 @@ The streak measures platform access, not learning quality. Study activity is a s
 
 ## Install
 Extract the ZIP, test `index.html` locally, then upload/replace the four HTML files and `assets/` folder in GitHub while preserving the folder structure.
+
+
+Game rewards and settings:
+- Each unique completed unit awards 75 coins (no duplicate reward if unchecked/rechecked).
+- Each distinct access/streak day awards one star, once per calendar day.
+- Settings include panel opacity, sound volume, and an original browser-generated chiptune loop. Music requires a user click and does not autoplay.
+- Rewards/settings are stored locally in this browser and are cleared by Restore factory settings.

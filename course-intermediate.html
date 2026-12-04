@@ -503,7 +503,7 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
   const total=document.getElementById('homeOverallCount'),fill=document.getElementById('homeOverallFill'),p=document.getElementById('homeOverallPct');if(total)total.textContent=`${done.size}/145`;if(fill)fill.style.width=pct(done.size,145)+'%';if(p)p.textContent=pct(done.size,145)+'% complete';
   Object.entries(phaseUnits).forEach(([k,arr])=>{const el=document.getElementById('home-'+k);if(el)el.textContent=`${count(arr)}/${arr.length}`;});
  };
- document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');if(typeof window.tlpRegisterStudyDay==='function')window.tlpRegisterStudyDay();render();});
+ document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');if(e.target.checked&&typeof window.tlpRewardUnit==='function')window.tlpRewardUnit(phaseKey,n);if(typeof window.tlpRegisterStudyDay==='function')window.tlpRegisterStudyDay();render();});
  const home=document.getElementById('home-progress');if(home){home.innerHTML=`<h2>Your learning progress</h2><p>Your completed units are shared across all three phases on this browser.</p><div class="progress-panel-top" style="margin-top:12px"><strong id="homeOverallCount">${done.size}/145</strong><strong id="homeOverallPct">${pct(done.size,145)}% complete</strong></div><div class="progress-track"><div class="progress-fill" id="homeOverallFill" style="width:${pct(done.size,145)}%"></div></div><div class="home-progress-grid"><div class="home-progress-item"><b id="home-foundations">${count(phaseUnits.foundations)}/${phaseUnits.foundations.length}</b><small>Foundations</small></div><div class="home-progress-item"><b id="home-intermediate">${count(phaseUnits.intermediate)}/${phaseUnits.intermediate.length}</b><small>Intermediate</small></div><div class="home-progress-item"><b id="home-consolidation">${count(phaseUnits.consolidation)}/${phaseUnits.consolidation.length}</b><small>Consolidation</small></div></div><p style="margin-top:12px">Progress is stored locally; it does not sync between devices.</p><button type="button" class="progress-reset" id="resetProgress">Reset all progress</button>`;}
  document.addEventListener('click',e=>{if(e.target.id!=='resetProgress')return;if(confirm('Reset all completed-unit marks on this browser? This cannot be undone.')){done.clear();save(done);render();}});
  render();
@@ -761,13 +761,18 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
  const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
  const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?[...new Set(v.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort():[]}catch(e){return[]}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
- const today=localDate(),access=read(ACCESS);if(!access.includes(today)){access.push(today);access.sort();write(ACCESS,access)}
+ const today=localDate(),access=read(ACCESS);if(!access.includes(today)){access.push(today);access.sort();write(ACCESS,access);
+  try{const ledger=JSON.parse(localStorage.getItem('the-learning-pitch-star-ledger-v1')||'[]');if(!ledger.includes(today)){ledger.push(today);localStorage.setItem('the-learning-pitch-star-ledger-v1',JSON.stringify(ledger));localStorage.setItem('the-learning-pitch-stars-v1',String(ledger.length));}}catch(e){}
+ }
  const activity=read(ACTIVITY);
  const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000)};
  const meta=(()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return{}}})();
- let current=0,best=Number(meta.best)||0;
+ let current=0,best=Number(meta.best)||0,goal=Math.max(7,Number(meta.goal)||7);
  if(access.length){current=1;for(let i=access.length-1;i>0;i--){const gap=dayNum(access[i])-dayNum(access[i-1]);if(gap===1)current++;else if(gap>1)break}best=Math.max(best,current)}
- write(META,{best});
+ while(current>=goal){goal*=2}
+ write(META,{best,goal});
+ const goalEl=document.getElementById('tlp-streak-goal');
+ if(goalEl)goalEl.textContent=goal;
  const el=id=>document.getElementById(id);
  if(el('tlp-streak-current')){
  }
@@ -780,6 +785,98 @@ document.querySelectorAll('.save-reflection').forEach(button=>{
  document.addEventListener('change',e=>{
   if(e.target.matches('input[type=checkbox]'))window.tlpRegisterStudyDay();
  });
+})();
+</script>
+
+
+<style id="tlp-game-layer-css">
+#tlp-game-hud{position:fixed;right:16px;top:14px;z-index:9997;display:flex;gap:9px;font:700 13px/1.2 system-ui,sans-serif}
+#tlp-game-hud .tlp-hud-chip{background:rgba(20,35,58,var(--tlp-hud-opacity,.96));color:#fff;border:2px solid #e9c66c;border-radius:12px;padding:9px 12px;box-shadow:0 3px 0 rgba(0,0,0,.2);white-space:nowrap}
+#tlp-game-settings-button{position:fixed;right:16px;bottom:16px;z-index:9998;border:2px solid #e9c66c;border-radius:14px;background:#203b60;color:#fff;padding:11px 15px;font:700 14px system-ui;cursor:pointer;box-shadow:0 4px 0 #12243b}
+#tlp-game-settings-panel{position:fixed;right:16px;bottom:68px;z-index:9999;width:min(320px,calc(100vw - 32px));padding:18px;border:2px solid #e9c66c;border-radius:16px;background:rgba(20,35,58,var(--tlp-hud-opacity,.96));color:#fff;box-shadow:0 10px 30px #0004;font:14px system-ui}
+#tlp-game-settings-panel[hidden]{display:none}
+#tlp-game-settings-panel h3{margin:0 0 14px;font-size:17px}
+#tlp-game-settings-panel label{display:block;margin:13px 0 6px;font-weight:650}
+#tlp-game-settings-panel input[type=range]{width:100%;accent-color:#f4c64e}
+#tlp-game-settings-panel .tlp-setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#tlp-game-settings-panel button{border:1px solid #f4c64e;border-radius:9px;padding:8px 11px;background:#31577d;color:white;font-weight:700;cursor:pointer}
+#tlp-game-settings-panel small{display:block;color:#d5e2f0;margin-top:10px;line-height:1.4}
+@media(max-width:600px){#tlp-game-hud{top:8px;right:8px;gap:5px}#tlp-game-hud .tlp-hud-chip{padding:7px 8px;font-size:11px}#tlp-game-settings-button{right:10px;bottom:10px}}
+</style>
+<div id="tlp-game-hud" aria-live="polite">
+ <div class="tlp-hud-chip">🪙 <span id="tlp-game-coins">0</span></div>
+ <div class="tlp-hud-chip">⭐ <span id="tlp-game-stars">0</span></div>
+</div>
+<button id="tlp-game-settings-button" type="button" aria-expanded="false">⚙ Settings</button>
+<section id="tlp-game-settings-panel" hidden aria-label="Game settings">
+ <h3>Game settings</h3>
+ <label for="tlp-opacity">Interface panel opacity <span id="tlp-opacity-value">96%</span></label>
+ <input id="tlp-opacity" type="range" min="35" max="100" value="96">
+ <label for="tlp-volume">Sound volume <span id="tlp-volume-value">35%</span></label>
+ <input id="tlp-volume" type="range" min="0" max="100" value="35">
+ <div class="tlp-setting-row" style="margin-top:14px">
+  <span>Original chiptune music</span>
+  <button id="tlp-music-toggle" type="button">Play music</button>
+ </div>
+ <small>Music is generated in your browser and starts only after you press Play. Your settings are saved on this device.</small>
+</section>
+<script id="tlp-game-layer">
+(()=>{
+ const COINS='the-learning-pitch-coins-v1',STARS='the-learning-pitch-stars-v1',
+       COIN_LEDGER='the-learning-pitch-coin-ledger-v1',STAR_LEDGER='the-learning-pitch-star-ledger-v1',
+       SETTINGS='the-learning-pitch-game-settings-v1';
+ const getNum=k=>Math.max(0,Number(localStorage.getItem(k))||0);
+ const getArr=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+ const set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+ const $=id=>document.getElementById(id);
+ const render=()=>{if($('tlp-game-coins'))$('tlp-game-coins').textContent=getNum(COINS).toLocaleString();if($('tlp-game-stars'))$('tlp-game-stars').textContent=getNum(STARS).toLocaleString()};
+ window.tlpRewardUnit=(phase,unit)=>{
+  const id=String(phase||'phase')+':'+String(unit);
+  const ledger=getArr(COIN_LEDGER);
+  if(ledger.includes(id))return false;
+  ledger.push(id);
+  try{localStorage.setItem(COIN_LEDGER,JSON.stringify(ledger))}catch(e){return false}
+  set(COINS,getNum(COINS)+75);render();return true;
+ };
+ const panel=$('tlp-game-settings-panel'),btn=$('tlp-game-settings-button');
+ let settings={opacity:96,volume:35,music:false};
+ try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')}}catch(e){}
+ const saveSettings=()=>{try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch(e){}};
+ const applyOpacity=()=>{
+  const v=Math.max(35,Math.min(100,Number(settings.opacity)||96))/100;
+  document.documentElement.style.setProperty('--tlp-hud-opacity',v);
+  $('tlp-opacity').value=Math.round(v*100);$('tlp-opacity-value').textContent=Math.round(v*100)+'%';
+ };
+ $('tlp-opacity').addEventListener('input',e=>{settings.opacity=Number(e.target.value);applyOpacity();saveSettings()});
+ $('tlp-volume').value=settings.volume;$('tlp-volume-value').textContent=settings.volume+'%';
+ $('tlp-volume').addEventListener('input',e=>{settings.volume=Number(e.target.value);$('tlp-volume-value').textContent=settings.volume+'%';if(masterGain)masterGain.gain.value=settings.volume/100;saveSettings()});
+ applyOpacity();
+ btn.addEventListener('click',()=>{panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden))});
+ document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn){panel.hidden=true;btn.setAttribute('aria-expanded','false')}});
+ let audio=null,masterGain=null,musicTimer=null,step=0;
+ const melody=[659.25,783.99,987.77,783.99,659.25,523.25,587.33,659.25,783.99,659.25,587.33,523.25,493.88,587.33,659.25,587.33];
+ const playNote=(freq,duration)=>{
+  if(!audio||!masterGain||settings.volume===0)return;
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='square';osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0.0001,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.16,audio.currentTime+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);
+  osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audio.currentTime+duration+.02);
+ };
+ const startMusic=async()=>{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audio){audio=new AC();masterGain=audio.createGain();masterGain.gain.value=settings.volume/100;masterGain.connect(audio.destination)}
+  await audio.resume();settings.music=true;$('tlp-music-toggle').textContent='Stop music';
+  if(musicTimer)clearInterval(musicTimer);
+  musicTimer=setInterval(()=>{playNote(melody[step%melody.length],.19);if(step%4===0)playNote(melody[(step+7)%melody.length]/2,.28);step++},220);
+  saveSettings();
+ };
+ const stopMusic=()=>{settings.music=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(masterGain)masterGain.gain.setTargetAtTime(0,audio.currentTime,.04);$('tlp-music-toggle').textContent='Play music';saveSettings()};
+ $('tlp-music-toggle').addEventListener('click',async()=>{if(settings.music){stopMusic()}else{if(masterGain)masterGain.gain.value=settings.volume/100;await startMusic()}});
+ if(settings.music){settings.music=false;saveSettings();$('tlp-music-toggle').textContent='Play music'}
+ render();
+ window.addEventListener('storage',e=>{if([COINS,STARS].includes(e.key))render()});
 })();
 </script>
 
