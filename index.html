@@ -5,8 +5,30 @@
 
 <!DOCTYPE html>
 
+<!DOCTYPE html>
+
 <html lang="en">
-<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>The Learning Pitch — Home</title><link href="assets/game-world.css" rel="stylesheet"/></head><body>
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>The Learning Pitch — Home</title><link href="assets/game-world.css" rel="stylesheet"/><style>
+/* First-visit local-data notice */
+.tlp-privacy-backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(5,23,39,.78);backdrop-filter:blur(5px)}
+.tlp-privacy-modal{width:min(560px,100%);padding:28px;border:4px solid #76502f;border-radius:22px;background:linear-gradient(160deg,#fff7df,#ffe6ad);box-shadow:0 9px 0 #8d5c35,0 24px 60px rgba(0,0,0,.35);color:#17364f}
+.tlp-privacy-kicker{font-size:10px;font-weight:950;letter-spacing:.18em;color:#a84e32}
+.tlp-privacy-modal h2{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:9px 0 14px}
+.tlp-privacy-modal p{font-size:14px;line-height:1.65;margin:10px 0;color:#354e60}
+.tlp-privacy-modal strong{color:#17364f}
+.tlp-privacy-ack{display:block;width:100%;margin-top:20px;padding:14px 18px;border:2px solid #174765;border-radius:13px;background:linear-gradient(#168ac4,#0871a9);box-shadow:0 4px 0 #174765;color:white;font-weight:950;font-size:14px;cursor:pointer}
+.tlp-privacy-ack:hover{filter:brightness(1.08);transform:translateY(-1px)}
+/* User-controlled unit sequence */
+.unit-list{display:flex;flex-direction:column;gap:8px}
+.unit-item{position:relative;display:flex;align-items:center;gap:10px}
+.unit-item.tlp-unit-dragging{opacity:.42}
+.unit-item.tlp-unit-over{outline:2px dashed #168ac4;outline-offset:2px}
+.tlp-unit-reorder{display:flex;gap:3px;flex-shrink:0}
+.tlp-unit-reorder button{width:27px;height:27px;border:1px solid #8b633e;border-radius:7px;background:#fff1cc;color:#17364f;font-weight:900;cursor:pointer}
+.tlp-unit-reorder button:disabled{opacity:.3;cursor:not-allowed}
+.tlp-unit-grip{font-size:13px;color:#8a6744;cursor:grab;user-select:none}
+.tlp-sequence-hint{margin:8px 0 12px;color:#526575;font-size:11px}
+</style></head><body>
 <header class="topbar"><a class="brand" href="index.html"><span class="brandmark">✦</span><span>THE LEARNING PITCH<small>B1–B2 · ENGLISH ADVENTURE</small></span></a><nav class="top-actions"><a href="course-foundations.html">Start studying →</a></nav><div id="tlp-game-hud"><div class="tlp-hud-chip">🪙 <strong id="tlp-game-coins">0</strong></div><div class="tlp-hud-chip">⭐ <strong id="tlp-game-stars">0</strong></div></div></header>
 <main>
 <section aria-label="The Learning Pitch adventure map" class="home-map hero">
@@ -42,7 +64,6 @@
 <section class="panel" id="achievements"><h2>Achievements</h2><p>Every completed unit earns 25 XP and 75 coins. XP advances your level; your study streak earns stars. Keep returning, complete missions and build a reliable record of your learning.</p></section>
 <footer class="site-footer">THE LEARNING PITCH · ENGLISH ADVENTURE WORLD</footer>
 </main>
-
 <button aria-expanded="false" id="tlp-game-settings-button" type="button">⚙ Settings</button>
 <section hidden="" id="tlp-game-settings-panel"><h3>Game settings</h3><label>Interface panel opacity <strong><span id="tlp-opacity-value">96%</span></strong></label><input id="tlp-opacity" max="100" min="35" type="range" value="96"/><label>Sound volume <strong><span id="tlp-volume-value">35%</span></strong></label><input id="tlp-volume" max="100" min="0" type="range" value="35"/><p>Original chiptune music</p><button id="tlp-music-toggle" type="button">Play music</button></section>
 <script>
@@ -438,4 +459,28 @@
  window.addEventListener('storage',e=>{if(!e.key||e.key===XP_LEDGER||e.key===KEY)update()});
 })();
 </script>
-</body></html>
+<script id="tlp-first-visit-privacy">
+(()=> {
+ const KEY='the-learning-pitch-privacy-notice-ack-v1';
+ try{if(localStorage.getItem(KEY)==='1')return;}catch(e){return;}
+ const backdrop=document.createElement('div');
+ backdrop.className='tlp-privacy-backdrop';
+ backdrop.setAttribute('role','dialog');backdrop.setAttribute('aria-modal','true');
+ backdrop.setAttribute('aria-labelledby','tlp-privacy-title');
+ backdrop.innerHTML=`<section class="tlp-privacy-modal">
+  <div class="tlp-privacy-kicker">A QUICK NOTE BEFORE YOUR JOURNEY</div>
+  <h2 id="tlp-privacy-title">Your learning data stays with you.</h2>
+  <p><strong>The Learning Pitch does not use cookies.</strong></p>
+  <p>Your progress, answers, notes, settings and other changes are stored locally in this browser on your device. They are not sent to or stored on the website server.</p>
+  <p>This means your data is not automatically synchronized across devices or browsers. Clearing this browser's site data may erase your saved information.</p>
+  <button class="tlp-privacy-ack" type="button">I understand</button>
+ </section>`;
+ document.body.appendChild(backdrop);
+ const button=backdrop.querySelector('button');
+ button.addEventListener('click',()=>{
+  try{localStorage.setItem(KEY,'1');}catch(e){}
+  backdrop.remove();
+ });
+ button.focus();
+})();
+</script></body></html>
