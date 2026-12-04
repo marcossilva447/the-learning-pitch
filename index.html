@@ -8,7 +8,7 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>The Learning Pitch — Home</title><link href="assets/game-world.css" rel="stylesheet"/><style>
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Fantasy Adventure Platform — Home</title><link href="assets/game-world.css" rel="stylesheet"/><style>
 /* First-visit local-data notice */
 .tlp-privacy-backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(5,23,39,.78);backdrop-filter:blur(5px)}
 .tlp-privacy-modal{width:min(560px,100%);padding:28px;border:4px solid #76502f;border-radius:22px;background:linear-gradient(160deg,#fff7df,#ffe6ad);box-shadow:0 9px 0 #8d5c35,0 24px 60px rgba(0,0,0,.35);color:#17364f}
@@ -72,9 +72,9 @@
 .tlp-unit-grip{font-size:13px;color:#8a6744;cursor:grab;user-select:none}
 .tlp-sequence-hint{margin:8px 0 12px;color:#526575;font-size:11px}
 </style></head><body>
-<header class="topbar"><a class="brand" href="index.html"><span class="brandmark">✦</span><span>THE LEARNING PITCH<small>B1–B2 · ENGLISH ADVENTURE</small></span></a><nav class="top-actions"><a href="course-foundations.html">Start studying →</a></nav><div id="tlp-game-hud"><div class="tlp-hud-chip">🪙 <strong id="tlp-game-coins">0</strong></div><div class="tlp-hud-chip">⭐ <strong id="tlp-game-stars">0</strong></div></div></header>
+<header class="topbar"><a class="brand" href="index.html"><span class="brandmark">✦</span><span>FANTASY ADVENTURE PLATFORM<small>EXPLORE · LEARN · PROGRESS</small></span></a><nav class="top-actions"><a href="course-foundations.html">Start studying →</a></nav><div id="tlp-game-hud"><div class="tlp-hud-chip">🪙 <strong id="tlp-game-coins">0</strong></div><div class="tlp-hud-chip">⭐ <strong id="tlp-game-stars">0</strong></div></div></header>
 <main>
-<section aria-label="The Learning Pitch adventure map" class="home-map hero">
+<section aria-label="Fantasy Adventure Platform adventure map" class="home-map hero">
 <div class="map-brand">THE LEARNING<br/> PITCH <small>ENGLISH ADVENTURE</small></div>
 <div class="map-hud-level"><strong><span id="tlp-level">Level 1</span><span id="tlp-xp">0 / 300 XP</span></strong><div class="xp-track"><div class="xp-fill" id="tlp-xp-fill"></div></div></div>
 <div class="map-journey-sign">📖 Your English journey</div>
@@ -105,7 +105,7 @@
 <section class="panel"><h2>Suggested route at a glance</h2><ol class="overview-list"><li><b>Foundations:</b> Present and past → Questions and auxiliary verbs → Articles and nouns → Pronouns and determiners.</li><li><b>Intermediate:</b> Present perfect and past → Future → Modals → Adjectives and adverbs → Prepositions.</li><li><b>Consolidation:</b> If and wish → Passive → Reported speech → -ing and to → Relative clauses → Conjunctions → Phrasal verbs.</li></ol><p class="hint">The route is a recommended pedagogical order, not a restriction. You may revisit any phase or unit whenever your understanding requires it.</p></section>
 <section class="panel"><h2>How to study each unit</h2><p>Use <i>English Grammar in Use</i> (Raymond Murphy, B1–B2) as your core reference. For each unit, read carefully, copy the explanation, reconstruct the examples from memory, create contrasting examples of your own and write a concise explanation without consulting the book.</p><p>Prioritise accuracy. Move forward when you can explain both the form and the meaning, including the limits of the rule.</p></section>
 <section class="panel" id="achievements"><h2>Achievements</h2><p>Every completed unit earns 25 XP and 75 coins. XP advances your level; your study streak earns stars. Keep returning, complete missions and build a reliable record of your learning.</p></section>
-<footer class="site-footer">THE LEARNING PITCH · ENGLISH ADVENTURE WORLD</footer>
+<footer class="site-footer">FANTASY ADVENTURE PLATFORM · ENGLISH ADVENTURE WORLD</footer>
 </main>
 <button aria-expanded="false" id="tlp-game-settings-button" type="button">⚙ Settings</button>
 <section hidden="" id="tlp-game-settings-panel"><h3>Game settings</h3><label>Interface panel opacity <strong><span id="tlp-opacity-value">96%</span></strong></label><input id="tlp-opacity" max="100" min="35" type="range" value="96"/><label>Sound volume <strong><span id="tlp-volume-value">35%</span></strong></label><input id="tlp-volume" max="100" min="0" type="range" value="35"/><p>Original chiptune music</p><button id="tlp-music-toggle" type="button">Play music</button></section>
@@ -321,7 +321,7 @@
  const footer=document.querySelector('footer.site-footer');
  if(!footer||document.getElementById('tlp-reset-platform'))return;
  const btn=document.createElement('button');btn.type='button';btn.id='tlp-reset-platform';btn.className='tlp-platform-reset';btn.textContent='Restore factory settings';
- btn.title='Erase all locally stored Learning Pitch data and restore the original platform state';
+ btn.title='Erase all locally stored Fantasy Adventure Platform data and restore the original platform state';
  footer.insertAdjacentElement('afterend',btn);
  const isOwnedKey=k=>typeof k==='string'&&(k.startsWith('the-learning-pitch-')||k.startsWith('tlp-'));
  const removeWebStorage=storage=>{
@@ -360,8 +360,8 @@
  }
  btn.addEventListener('click',async()=>{
   const ok=confirm(
-   'RESTORE FACTORY SETTINGS?\n\nThis will permanently erase all Learning Pitch data saved in this browser, including:\n\n' +
-   '• Completed-unit progress\n• Personal notes and saved study responses\n• Study Timer settings/state\n• Learning Hub edits and replacement links\n• Custom card and grid arrangements\n• Other locally saved Learning Pitch preferences\n\nThe original site content and default layout will return. This does not change the GitHub files or affect other browsers/devices.\n\nContinue?'
+   'RESTORE FACTORY SETTINGS?\n\nThis will permanently erase all Fantasy Adventure Platform data saved in this browser, including:\n\n' +
+   '• Completed-unit progress\n• Personal notes and saved study responses\n• Study Timer settings/state\n• Learning Hub edits and replacement links\n• Custom card and grid arrangements\n• Other locally saved Fantasy Adventure Platform preferences\n\nThe original site content and default layout will return. This does not change the GitHub files or affect other browsers/devices.\n\nContinue?'
   );
   if(!ok)return;
   const phrase=prompt('Final confirmation: type RESET to restore factory settings.');
@@ -545,9 +545,10 @@
  backdrop.innerHTML=`<section class="tlp-privacy-modal">
   <div class="tlp-privacy-kicker">A QUICK NOTE BEFORE YOUR JOURNEY</div>
   <h2 id="tlp-privacy-title">Your learning data stays with you.</h2>
-  <p><strong>The Learning Pitch does not use cookies.</strong></p>
+  <p><strong>The Fantasy Adventure Platform does not use cookies.</strong></p>
   <p>Your progress, answers, notes, settings and other changes are stored locally in this browser on your device. They are not sent to or stored on the website server.</p>
   <p>This means your data is not automatically synchronized across devices or browsers. Clearing this browser's site data may erase your saved information.</p>
+  <p><strong>Offline access:</strong> On your first visit while online, this browser will save the study pages and visual resources on this device. Keep the page open until a notice confirms that your study world is ready. External Learning Hub links still require an internet connection.</p>
   <button class="tlp-privacy-ack" type="button">I understand</button>
  </section>`;
  document.body.appendChild(backdrop);
@@ -598,6 +599,42 @@
   button.setAttribute('aria-label',muted?'Unmute music':'Mute music');
  });
  document.body.appendChild(button);
+})();
+</script>
+
+
+<script id="tlp-offline-support">
+(()=>{
+ if(!('serviceWorker' in navigator))return;
+ const isHome=location.pathname.endsWith('/')||location.pathname.endsWith('/index.html');
+ const notice=(message,done=false)=>{
+  let box=document.getElementById('tlp-offline-status');
+  if(!box){
+   box=document.createElement('div');box.id='tlp-offline-status';
+   Object.assign(box.style,{position:'fixed',left:'50%',bottom:'18px',transform:'translateX(-50%)',zIndex:'10030',maxWidth:'min(560px,calc(100vw - 28px))',padding:'12px 18px',border:'2px solid #ffd75e',borderRadius:'12px',background:'#103b5d',color:'#fff7d9',font:'700 13px/1.45 Nunito,sans-serif',boxShadow:'0 4px 0 #08263e,0 8px 20px rgba(0,0,0,.28)',textAlign:'center'});
+   document.body.appendChild(box);
+  }
+  box.textContent=message;box.style.display='block';
+  if(done)setTimeout(()=>box.remove(),7000);
+ };
+ window.addEventListener('load',async()=>{
+  try{
+   if(!navigator.onLine){if(isHome)notice('You are offline. Previously saved Fantasy Adventure Platform pages remain available on this device.');return;}
+   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+   const check=async()=>{
+    const cache=await caches.open('the-learning-pitch-offline-v1');
+    const paths=['./index.html','./course-foundations.html','./course-intermediate.html','./course-consolidation.html'];
+    const count=(await Promise.all(paths.map(p=>cache.match(p)))).filter(Boolean).length;
+    if(count===4){if(isHome&&sessionStorage.getItem('tlp-offline-ready-notice')!=='1'){notice('Your study world is ready for offline access on this device.',true);sessionStorage.setItem('tlp-offline-ready-notice','1');}}
+    else if(isHome)notice('Preparing your offline study world. Please keep this page open while the content is saved on your device.');
+   };
+   if(reg.installing){
+    if(isHome)notice('Preparing your offline study world. Please keep this page open while the content is saved on your device.');
+    const worker=reg.installing;
+    worker.addEventListener('statechange',()=>{if(worker.state==='activated')check();});
+   } else await check();
+  }catch(e){if(isHome)notice('Offline preparation could not start. Please access the site online and try again.');}
+ },{once:true});
 })();
 </script>
 

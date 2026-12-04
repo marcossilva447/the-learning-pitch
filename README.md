@@ -1,15 +1,20 @@
-THE LEARNING PITCH — XP PROGRESSION UPDATE
+FANTASY ADVENTURE PLATFORM — OFFLINE ACCESS
 
-This package updates the XP economy while preserving the existing Adventure World design, background image, music, course content, and interactions.
+This package renames the visible platform identity to Fantasy Adventure Platform.
+Tagline: Explore. Learn. Progress.
 
-XP rules:
-- 25 XP for each distinct unit completed.
-- Level 1 to Level 2: 300 XP.
-- Each subsequent level requires 25 XP more than the previous level (325, 350, 375, ...).
-- XP is permanent once earned for a unit. Unchecking and rechecking a unit does not award XP again.
-- Existing coin rewards remain 75 coins per distinct unit. Coins and XP are separate.
-- Existing previously rewarded units are migrated into the XP ledger once, preserving earned rewards.
+The English course remains unchanged: Foundations, Intermediate and Consolidation,
+145 study units and 16 Learning Hubs.
 
-XP is stored locally in the browser under the key the-learning-pitch-xp-ledger-v1. It does not sync between devices. The factory reset feature clears this key because it uses the project namespace.
+IMPORTANT PRESERVATION NOTE
+Internal localStorage keys, Cache Storage names and service-worker cache identifiers
+retain their previous the-learning-pitch / tlp prefixes. This is intentional: changing
+those identifiers would make existing locally saved progress, notes, settings and
+offline resources appear to be lost. The visible brand has changed; stored user data
+has not been reset.
 
-To test: extract the ZIP and open index.html in Firefox. Complete one new unit and verify that the level display increases by 25 XP. Reload the page and verify persistence. Uncheck and recheck that unit: no additional XP should be awarded.
+Offline setup remains the same:
+- Publish extracted files to the existing GitHub Pages repository.
+- Keep sw.js at the repository root and preserve assets/.
+- Open the HTTPS site online once and wait for offline preparation to finish.
+- External Learning Hub links still require an internet connection.
