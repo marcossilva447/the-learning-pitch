@@ -198,3 +198,39 @@ body[data-course] .section-head .hub-intro p{
 body[data-course] .section-head .hub-intro p b{
  color:#173653 !important;
 }
+
+/* Phase marker: compact island badge, anchored to the Study Sequence header */
+body[data-course] .section-head{
+ position:relative;
+ padding-right:170px;
+}
+body[data-course] .section-head>.pill{
+ position:absolute;
+ top:14px;
+ right:18px;
+ float:none;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:29px;
+ margin:0;
+ padding:5px 11px;
+ border:2px solid #ffd75e;
+ border-radius:999px;
+ background:linear-gradient(180deg,#164e78,#092f50);
+ color:#ffe58a;
+ box-shadow:0 2px 0 #061f36,0 3px 8px rgba(0,0,0,.2);
+ font-size:9px;
+ font-weight:900;
+ line-height:1;
+ letter-spacing:.09em;
+ white-space:nowrap;
+}
+@media(max-width:700px){
+ body[data-course] .section-head{padding-right:18px}
+ body[data-course] .section-head>.pill{
+  position:static;
+  display:inline-flex;
+  margin:12px 0 0;
+ }
+}
