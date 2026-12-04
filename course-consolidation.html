@@ -500,19 +500,19 @@
  const backdrop=document.createElement('div');
  backdrop.className='tlp-privacy-backdrop';
  backdrop.setAttribute('role','dialog');backdrop.setAttribute('aria-modal','true');
- backdrop.setAttribute('aria-labelledby','tlp-privacy-title');
+ backdrop.setAttribute('aria-labelledby','tlp-phase-welcome-title');
  backdrop.innerHTML=`<section class="tlp-privacy-modal">
-  <div class="tlp-privacy-kicker">A QUICK NOTE BEFORE YOUR JOURNEY</div>
-  <h2 id="tlp-privacy-title">Your learning data stays with you.</h2>
-  <p><strong>The Learning Pitch does not use cookies.</strong></p>
-  <p>Your progress, answers, notes, settings and other changes are stored locally in this browser on your device. They are not sent to or stored on the website server.</p>
-  <p>This means your data is not automatically synchronized across devices or browsers. Clearing this browser's site data may erase your saved information.</p>
-  <button class="tlp-privacy-ack" type="button">I understand</button>
+  <div class="tlp-privacy-kicker">WELCOME TO THE FINAL ISLAND</div>
+  <h2 id="tlp-phase-welcome-title">Bring your knowledge together.</h2>
+  <p>This stage brings together more advanced grammatical structures and the relationships between them. The goal is to refine your understanding and use English with greater precision.</p>
+  <p>Choose your own route through the domains and units. Use the Learning Hub to explore authentic examples, test your interpretations, and strengthen your command of the language.</p>
+  <p>Your progress is saved in this browser, so you can keep building on what you have learned.</p>
+  <button class="tlp-privacy-ack" type="button">Enter Consolidation</button>
  </section>`;
  document.body.appendChild(backdrop);
  const button=backdrop.querySelector('button');
  button.addEventListener('click',()=>{
-  // Start audio immediately within this trusted click event.
+  // Start audio directly within this user-initiated click.
   const start=window.tlpStartMusicFromPrivacy;
   if(typeof start==='function'){
    try{const result=start();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(e){}

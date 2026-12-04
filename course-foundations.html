@@ -485,19 +485,19 @@
  const backdrop=document.createElement('div');
  backdrop.className='tlp-privacy-backdrop';
  backdrop.setAttribute('role','dialog');backdrop.setAttribute('aria-modal','true');
- backdrop.setAttribute('aria-labelledby','tlp-privacy-title');
+ backdrop.setAttribute('aria-labelledby','tlp-phase-welcome-title');
  backdrop.innerHTML=`<section class="tlp-privacy-modal">
-  <div class="tlp-privacy-kicker">A QUICK NOTE BEFORE YOUR JOURNEY</div>
-  <h2 id="tlp-privacy-title">Your learning data stays with you.</h2>
-  <p><strong>The Learning Pitch does not use cookies.</strong></p>
-  <p>Your progress, answers, notes, settings and other changes are stored locally in this browser on your device. They are not sent to or stored on the website server.</p>
-  <p>This means your data is not automatically synchronized across devices or browsers. Clearing this browser's site data may erase your saved information.</p>
-  <button class="tlp-privacy-ack" type="button">I understand</button>
+  <div class="tlp-privacy-kicker">WELCOME TO YOUR FIRST ISLAND</div>
+  <h2 id="tlp-phase-welcome-title">Build your foundations.</h2>
+  <p>This is where your English grammar journey begins. Explore the essential structures that help you understand how sentences are built and how meaning is expressed.</p>
+  <p>Open a domain to find its study units and Learning Hub. Work through the topics in an order that makes sense to you, and use the resources to connect grammar with real English.</p>
+  <p>Your progress is saved in this browser, so you can return to your journey whenever you like.</p>
+  <button class="tlp-privacy-ack" type="button">Enter Foundations</button>
  </section>`;
  document.body.appendChild(backdrop);
  const button=backdrop.querySelector('button');
  button.addEventListener('click',()=>{
-  // Start audio immediately within this trusted click event.
+  // Start audio directly within this user-initiated click.
   const start=window.tlpStartMusicFromPrivacy;
   if(typeof start==='function'){
    try{const result=start();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(e){}
