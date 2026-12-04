@@ -39,7 +39,7 @@
 <section class="panel" id="learning-hub"><h2>Learning Hub · Field guides</h2><p>Each study phase includes curated reading, listening, video and culture links, followed by practical output tasks and precision checkpoints. Use the book as your core reference; use the Hub to meet grammar in the wider language.</p></section>
 <section class="panel"><h2>Suggested route at a glance</h2><ol class="overview-list"><li><b>Foundations:</b> Present and past → Questions and auxiliary verbs → Articles and nouns → Pronouns and determiners.</li><li><b>Intermediate:</b> Present perfect and past → Future → Modals → Adjectives and adverbs → Prepositions.</li><li><b>Consolidation:</b> If and wish → Passive → Reported speech → -ing and to → Relative clauses → Conjunctions → Phrasal verbs.</li></ol><p class="hint">The route is a recommended pedagogical order, not a restriction. You may revisit any phase or unit whenever your understanding requires it.</p></section>
 <section class="panel"><h2>How to study each unit</h2><p>Use <i>English Grammar in Use</i> (Raymond Murphy, B1–B2) as your core reference. For each unit, read carefully, copy the explanation, reconstruct the examples from memory, create contrasting examples of your own and write a concise explanation without consulting the book.</p><p>Prioritise accuracy. Move forward when you can explain both the form and the meaning, including the limits of the rule.</p></section>
-<section class="panel" id="achievements"><h2>Achievements</h2><p>Every completed unit earns 75 coins. Your study streak earns stars. Keep returning, complete missions and build a reliable record of your learning.</p></section>
+<section class="panel" id="achievements"><h2>Achievements</h2><p>Every completed unit earns 25 XP and 75 coins. XP advances your level; your study streak earns stars. Keep returning, complete missions and build a reliable record of your learning.</p></section>
 <footer class="site-footer">THE LEARNING PITCH · ENGLISH ADVENTURE WORLD</footer>
 </main>
 
@@ -348,20 +348,32 @@
 </script><script id="tlp-game-layer">
 (()=>{
  const COINS='the-learning-pitch-coins-v1',STARS='the-learning-pitch-stars-v1',
-       COIN_LEDGER='the-learning-pitch-coin-ledger-v1',STAR_LEDGER='the-learning-pitch-star-ledger-v1',
-       SETTINGS='the-learning-pitch-game-settings-v1';
+       COIN_LEDGER='the-learning-pitch-coin-ledger-v1',XP_LEDGER='the-learning-pitch-xp-ledger-v1',
+       STAR_LEDGER='the-learning-pitch-star-ledger-v1',SETTINGS='the-learning-pitch-game-settings-v1';
  const getNum=k=>Math.max(0,Number(localStorage.getItem(k))||0);
  const getArr=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
- const set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+ const set=(k,v)=>{try{localStorage.setItem(k,String(v));return true}catch(e){return false}};
  const $=id=>document.getElementById(id);
+ // One-time migration: previously rewarded units also receive their corresponding XP.
+ if(localStorage.getItem(XP_LEDGER)===null){
+  try{localStorage.setItem(XP_LEDGER,JSON.stringify(getArr(COIN_LEDGER)))}catch(e){}
+ }
  const render=()=>{if($('tlp-game-coins'))$('tlp-game-coins').textContent=getNum(COINS).toLocaleString();if($('tlp-game-stars'))$('tlp-game-stars').textContent=getNum(STARS).toLocaleString()};
  window.tlpRewardUnit=(phase,unit)=>{
   const id=String(phase||'phase')+':'+String(unit);
-  const ledger=getArr(COIN_LEDGER);
-  if(ledger.includes(id))return false;
-  ledger.push(id);
-  try{localStorage.setItem(COIN_LEDGER,JSON.stringify(ledger))}catch(e){return false}
-  set(COINS,getNum(COINS)+75);render();return true;
+  const coinLedger=getArr(COIN_LEDGER),xpLedger=getArr(XP_LEDGER);
+  let changed=false;
+  if(!xpLedger.includes(id)){
+   xpLedger.push(id);
+   try{localStorage.setItem(XP_LEDGER,JSON.stringify(xpLedger));changed=true}catch(e){return false}
+  }
+  if(!coinLedger.includes(id)){
+   coinLedger.push(id);
+   try{localStorage.setItem(COIN_LEDGER,JSON.stringify(coinLedger));set(COINS,getNum(COINS)+75);changed=true}catch(e){return false}
+  }
+  render();
+  if(typeof window.tlpUpdateAdventureXP==='function')window.tlpUpdateAdventureXP();
+  return changed;
  };
  const panel=$('tlp-game-settings-panel'),btn=$('tlp-game-settings-button');
  let settings={opacity:96,volume:35,music:false};
@@ -406,21 +418,24 @@
 </script>
 <script id="tlp-adventure-xp">
 (()=>{
- const KEY='the-learning-pitch-progress-v1';
+ const KEY='the-learning-pitch-progress-v1',XP_LEDGER='the-learning-pitch-xp-ledger-v1';
  const groups={foundations:[1,2,3,4,5,6,49,50,51,52,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91],
  intermediate:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136],
  consolidation:[38,39,40,41,42,43,44,45,46,47,48,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,92,93,94,95,96,97,113,114,115,116,117,118,119,120,137,138,139,140,141,142,143,144,145]};
  const $=id=>document.getElementById(id);
  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+ const readXP=()=>{try{const v=JSON.parse(localStorage.getItem(XP_LEDGER)||'[]');return Array.isArray(v)?v.length*25:0}catch(e){return 0}};
  const update=()=>{
-  const done=new Set(read()),xp=done.size*75,level=Math.floor(xp/300)+1,within=xp%300;
+  const done=new Set(read()),xp=readXP();let level=1,remaining=xp,required=300;
+  while(remaining>=required){remaining-=required;level++;required+=25;}
   if($('tlp-level'))$('tlp-level').textContent='Level '+level;
-  if($('tlp-xp'))$('tlp-xp').textContent=within+' / 300 XP';
-  if($('tlp-xp-fill'))$('tlp-xp-fill').style.width=(within/300*100)+'%';
+  if($('tlp-xp'))$('tlp-xp').textContent=remaining+' / '+required+' XP';
+  if($('tlp-xp-fill'))$('tlp-xp-fill').style.width=Math.min(100,remaining/required*100)+'%';
   Object.entries(groups).forEach(([k,arr])=>{const n=arr.filter(x=>done.has(x)).length;const c=$('map-'+k+'-count'),f=$('map-'+k+'-fill');if(c)c.textContent=n+' / '+arr.length+' units';if(f)f.style.width=(n/arr.length*100)+'%'});
  };
+ window.tlpUpdateAdventureXP=update;
  update();document.addEventListener('change',e=>{if(e.target.matches('[data-unit]'))setTimeout(update,0)});
- window.addEventListener('storage',update);
+ window.addEventListener('storage',e=>{if(!e.key||e.key===XP_LEDGER||e.key===KEY)update()});
 })();
 </script>
 </body></html>

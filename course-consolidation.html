@@ -360,20 +360,32 @@
 </script><script id="tlp-game-layer">
 (()=>{
  const COINS='the-learning-pitch-coins-v1',STARS='the-learning-pitch-stars-v1',
-       COIN_LEDGER='the-learning-pitch-coin-ledger-v1',STAR_LEDGER='the-learning-pitch-star-ledger-v1',
-       SETTINGS='the-learning-pitch-game-settings-v1';
+       COIN_LEDGER='the-learning-pitch-coin-ledger-v1',XP_LEDGER='the-learning-pitch-xp-ledger-v1',
+       STAR_LEDGER='the-learning-pitch-star-ledger-v1',SETTINGS='the-learning-pitch-game-settings-v1';
  const getNum=k=>Math.max(0,Number(localStorage.getItem(k))||0);
  const getArr=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
- const set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+ const set=(k,v)=>{try{localStorage.setItem(k,String(v));return true}catch(e){return false}};
  const $=id=>document.getElementById(id);
+ // One-time migration: previously rewarded units also receive their corresponding XP.
+ if(localStorage.getItem(XP_LEDGER)===null){
+  try{localStorage.setItem(XP_LEDGER,JSON.stringify(getArr(COIN_LEDGER)))}catch(e){}
+ }
  const render=()=>{if($('tlp-game-coins'))$('tlp-game-coins').textContent=getNum(COINS).toLocaleString();if($('tlp-game-stars'))$('tlp-game-stars').textContent=getNum(STARS).toLocaleString()};
  window.tlpRewardUnit=(phase,unit)=>{
   const id=String(phase||'phase')+':'+String(unit);
-  const ledger=getArr(COIN_LEDGER);
-  if(ledger.includes(id))return false;
-  ledger.push(id);
-  try{localStorage.setItem(COIN_LEDGER,JSON.stringify(ledger))}catch(e){return false}
-  set(COINS,getNum(COINS)+75);render();return true;
+  const coinLedger=getArr(COIN_LEDGER),xpLedger=getArr(XP_LEDGER);
+  let changed=false;
+  if(!xpLedger.includes(id)){
+   xpLedger.push(id);
+   try{localStorage.setItem(XP_LEDGER,JSON.stringify(xpLedger));changed=true}catch(e){return false}
+  }
+  if(!coinLedger.includes(id)){
+   coinLedger.push(id);
+   try{localStorage.setItem(COIN_LEDGER,JSON.stringify(coinLedger));set(COINS,getNum(COINS)+75);changed=true}catch(e){return false}
+  }
+  render();
+  if(typeof window.tlpUpdateAdventureXP==='function')window.tlpUpdateAdventureXP();
+  return changed;
  };
  const panel=$('tlp-game-settings-panel'),btn=$('tlp-game-settings-button');
  let settings={opacity:96,volume:35,music:false};
