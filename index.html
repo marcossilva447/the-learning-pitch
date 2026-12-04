@@ -362,10 +362,9 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 </style>
 <style>
 .tlp-streak-card{margin:18px 0 24px;padding:20px 22px;border:1px solid #e0e5da;border-radius:16px;background:linear-gradient(120deg,#fffdf7,#f4f7ef);display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
-.tlp-streak-main{display:flex;align-items:center;gap:14px}.tlp-streak-flame{font-size:29px}.tlp-streak-label,.tlp-streak-calendar-title{font-size:9px;font-weight:800;letter-spacing:.12em;color:#78857b}.tlp-streak-number{font-size:34px;line-height:1.1;font-weight:800;color:#1e4039}.tlp-streak-number small{font-size:13px;font-weight:600}.tlp-streak-main p{margin:5px 0 0;color:#758078;font-size:11px}
+.tlp-streak-main{display:flex;align-items:center;gap:14px}.tlp-streak-flame{font-size:29px}.tlp-streak-number{font-size:34px;line-height:1.1;font-weight:800;color:#1e4039}.tlp-streak-number small{font-size:13px;font-weight:600}.tlp-streak-main p{margin:5px 0 0;color:#758078;font-size:11px}
 .tlp-streak-stats{display:flex;gap:22px}.tlp-streak-stats div{display:grid;gap:3px;text-align:center}.tlp-streak-stats strong{font-size:20px;color:#294b40}.tlp-streak-stats span{font-size:9px;color:#78857b}
-.tlp-streak-calendar-wrap{grid-column:1/-1;border-top:1px solid #e5e9e0;padding-top:12px}.tlp-streak-calendar-title{display:flex;justify-content:space-between;margin-bottom:9px}.tlp-streak-calendar-title span{font-weight:500;letter-spacing:0;text-transform:none}.tlp-streak-calendar{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}.tlp-streak-day{height:22px;border-radius:5px;background:#e9ece5;position:relative;display:grid;place-items:center;font-size:8px;color:#7b857b}.tlp-streak-day.access{background:#d8e7d7;color:#315b43}.tlp-streak-day.study{background:#b5d1b6;color:#214d37;box-shadow:inset 0 0 0 1px #729d78}.tlp-streak-day.today{outline:1px solid #9a8757;outline-offset:1px}
-@media(max-width:650px){.tlp-streak-card{grid-template-columns:1fr}.tlp-streak-stats{justify-content:space-around}.tlp-streak-calendar{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:650px){.tlp-streak-card{grid-template-columns:1fr}.tlp-streak-stats{justify-content:space-around}}
 </style>
 </head><body>
 <header class="topbar">
@@ -385,8 +384,7 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 <section class="home-progress" id="home-progress" aria-label="Your learning progress"></section>
 <section class="tlp-streak-card" id="tlp-streak-card" aria-label="Study streak">
   <div class="tlp-streak-main"><div class="tlp-streak-flame" aria-hidden="true">🔥</div><div><div class="tlp-streak-label">CURRENT STUDY STREAK</div><div class="tlp-streak-number"><span id="tlp-streak-current">0</span> <small>days</small></div><p id="tlp-streak-message">Your learning journey starts today.</p></div></div>
-  <div class="tlp-streak-stats"><div><strong id="tlp-streak-best">0</strong><span>Best streak</span></div><div><strong id="tlp-streak-total">0</strong><span>Access days</span></div><div><strong id="tlp-streak-activity">0</strong><span>Study days</span></div></div>
-  <div class="tlp-streak-calendar-wrap"><div class="tlp-streak-calendar-title">LAST 30 DAYS <span>Access · Study activity</span></div><div class="tlp-streak-calendar" id="tlp-streak-calendar"></div></div>
+  <div class="tlp-streak-stats"><div><strong id="tlp-streak-best">0</strong><span>Best streak</span></div><div><strong id="tlp-streak-total">0</strong><span>Access days</span></div><div><strong id="tlp-streak-activity">0</strong><span>Study days</span></div></div></div>
 </section>
 <section class="section-head"><div><section class="hub-home-note"><strong>More than a syllabus.</strong> Each study phase now includes Learning Hub field guides: curated reading, listening, video and culture links, followed by practical output tasks and precision checkpoints. Use the book as your core reference; use the Hub to meet grammar in the wider language.</section><h2>Choose your study phase</h2><p>These pages are independent and can be opened directly from your file manager.</p></div><span class="pill">OFFLINE EDITION</span></section>
 <section class="course-grid">
@@ -701,24 +699,12 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
  write(META,{best});
  const el=id=>document.getElementById(id);
  if(el('tlp-streak-current')){
-  el('tlp-streak-current').textContent=current;el('tlp-streak-best').textContent=best;el('tlp-streak-total').textContent=access.length;el('tlp-streak-activity').textContent=activity.length;
-  el('tlp-streak-message').textContent=current===1?'A new streak begins. Come back tomorrow to keep it going.':`You're building consistency. Keep your streak alive tomorrow.`;
-  const cal=el('tlp-streak-calendar'),now=new Date();for(let i=29;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const cell=document.createElement('div');cell.className='tlp-streak-day'+(access.includes(key)?' access':'')+(activity.includes(key)?' study':'')+(key===today?' today':'');cell.textContent=d.getDate();cell.title=key+(activity.includes(key)?' · Study activity':access.includes(key)?' · Access':' · No access');cal.append(cell)}
  }
  window.tlpRegisterStudyDay=()=>{
   const currentDay=localDate();
   const days=read(ACTIVITY);
   if(!days.includes(currentDay)){days.push(currentDay);days.sort();write(ACTIVITY,days)}
   const count=el('tlp-streak-activity');if(count)count.textContent=days.length;
-  const cal=el('tlp-streak-calendar');
-  if(cal){
-   cal.querySelectorAll('.tlp-streak-day').forEach(cell=>{
-    if(Number(cell.textContent)===new Date().getDate()){
-     cell.classList.add('access','study');
-     cell.title=currentDay+' · Study activity';
-    }
-   });
-  }
  };
  document.addEventListener('change',e=>{
   if(e.target.matches('input[type=checkbox]'))window.tlpRegisterStudyDay();
