@@ -38,6 +38,49 @@
 .tlp-privacy-modal strong{color:#17364f}
 .tlp-privacy-ack{display:block;width:100%;margin-top:20px;padding:14px 18px;border:2px solid #174765;border-radius:13px;background:linear-gradient(#168ac4,#0871a9);box-shadow:0 4px 0 #174765;color:white;font-weight:950;font-size:14px;cursor:pointer}
 .tlp-privacy-ack:hover{filter:brightness(1.08);transform:translateY(-1px)}
+/* Responsive welcome/privacy dialogs: fit the viewport and keep the action reachable */
+.tlp-privacy-backdrop{
+  padding:clamp(8px,2.5vw,20px);
+  padding-top:max(8px,env(safe-area-inset-top));
+  padding-bottom:max(8px,env(safe-area-inset-bottom));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.tlp-privacy-modal{
+  box-sizing:border-box;
+  width:min(560px,100%);
+  max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.tlp-privacy-ack{
+  position:sticky;
+  bottom:0;
+  z-index:1;
+  margin-bottom:2px;
+  flex-shrink:0;
+}
+@media (max-width:700px){
+  .tlp-privacy-modal{padding:clamp(18px,4vw,28px);border-radius:20px}
+  .tlp-privacy-modal p{font-size:clamp(13px,2.2vw,14px);line-height:1.5}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .tlp-privacy-backdrop{place-items:start center}
+  .tlp-privacy-modal{
+    width:min(720px,100%);
+    max-height:calc(100vh - 16px);
+    max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+    padding:14px 20px;
+    border-width:3px;
+    border-radius:16px;
+  }
+  .tlp-privacy-kicker{font-size:9px}
+  .tlp-privacy-modal h2{font-size:clamp(20px,4vh,26px);margin:5px 0 8px}
+  .tlp-privacy-modal p{font-size:12px;line-height:1.35;margin:6px 0}
+  .tlp-privacy-ack{margin-top:10px;padding:10px 14px}
+}
 /* User-controlled unit sequence */
 .unit-list{display:flex;flex-direction:column;gap:8px}
 .unit-item{position:relative;display:flex;align-items:center;gap:10px}
