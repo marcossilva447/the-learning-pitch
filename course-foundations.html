@@ -447,6 +447,12 @@
   musicTimer=setInterval(()=>{playNote(melody[step%melody.length],.19);if(step%4===0)playNote(melody[(step+7)%melody.length]/2,.28);step++},220);
   saveSettings();
  };
+ // Called directly by the privacy button click, preserving the browser's user-gesture permission.
+ window.tlpStartMusicFromPrivacy=async()=>{
+  if(settings.music)return;
+  if(masterGain)masterGain.gain.value=settings.volume/100;
+  await startMusic();
+ };
  const stopMusic=()=>{settings.music=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(masterGain)masterGain.gain.setTargetAtTime(0,audio.currentTime,.04);$('tlp-music-toggle').textContent='Play music';saveSettings()};
  $('tlp-music-toggle').addEventListener('click',async()=>{if(settings.music){stopMusic()}else{if(masterGain)masterGain.gain.value=settings.volume/100;await startMusic()}});
  if(settings.music){settings.music=false;saveSettings();$('tlp-music-toggle').textContent='Play music'}
@@ -475,9 +481,7 @@
  refresh();
 })();
 </script><script id="tlp-first-visit-privacy">
-(()=> {
- const KEY='the-learning-pitch-privacy-notice-ack-v1';
- try{if(localStorage.getItem(KEY)==='1')return;}catch(e){return;}
+(()=>{
  const backdrop=document.createElement('div');
  backdrop.className='tlp-privacy-backdrop';
  backdrop.setAttribute('role','dialog');backdrop.setAttribute('aria-modal','true');
@@ -493,7 +497,11 @@
  document.body.appendChild(backdrop);
  const button=backdrop.querySelector('button');
  button.addEventListener('click',()=>{
-  try{localStorage.setItem(KEY,'1');}catch(e){}
+  // Start audio immediately within this trusted click event.
+  const start=window.tlpStartMusicFromPrivacy;
+  if(typeof start==='function'){
+   try{const result=start();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(e){}
+  }
   backdrop.remove();
  });
  button.focus();
