@@ -337,6 +337,25 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
 }
 
 </style>
+<style>
+/* Local Learning Hub editor */
+.tlp-hub-tools{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.tlp-hub-tools button{border:1px solid #d4ded5;background:#fffdf7;color:#52645b;border-radius:7px;padding:5px 8px;font:700 9px/1.2 inherit;cursor:pointer}
+.tlp-hub-tools button:hover{border-color:#789487;color:#183d36}
+.tlp-hub-tools .tlp-restore{color:#8a7651}
+.tlp-hub-edit{grid-column:1/-1;margin:0 0 8px;padding:13px;border:1px solid #cbd8cc;border-radius:12px;background:#f9fbf7;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tlp-hub-edit label{display:grid;gap:4px;color:#617168;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.tlp-hub-edit input,.tlp-hub-edit textarea,.tlp-hub-edit select{width:100%;box-sizing:border-box;border:1px solid #cbd5cc;border-radius:8px;padding:8px;background:white;color:#203a35;font:12px inherit;min-width:0}
+.tlp-hub-edit textarea{min-height:58px;resize:vertical}
+.tlp-hub-edit .wide{grid-column:1/-1}
+.tlp-hub-edit .tlp-edit-actions{display:flex;gap:7px;justify-content:flex-end;grid-column:1/-1}
+.tlp-hub-edit button{border:1px solid #cbd5cc;border-radius:8px;padding:8px 12px;background:white;color:#30483f;font:700 10px inherit;cursor:pointer}
+.tlp-hub-edit button.primary{background:#173c3b;color:white;border-color:#173c3b}
+.tlp-hub-edit .tlp-edit-error{grid-column:1/-1;color:#a44236;font-size:10px;min-height:12px}
+.tlp-platform-reset{display:block;margin:10px auto 0;padding:5px 8px;border:0;background:transparent;color:#8a918b;font:10px inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.78}
+.tlp-platform-reset:hover{color:#9a5146;opacity:1}
+@media(max-width:600px){.tlp-hub-edit{grid-template-columns:1fr}.tlp-hub-edit .wide,.tlp-hub-edit .tlp-edit-actions,.tlp-hub-edit .tlp-edit-error{grid-column:1}}
+</style>
 </head><body>
 <header class="topbar">
 <div class="brand"><div class="brandmark">✳</div><div>THE LEARNING PITCH<small>B1–B2 · SELF-DIRECTED GRAMMAR SEASON</small></div></div>
@@ -528,6 +547,94 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
  if(state.running&&state.endAt&&state.endAt<=Date.now())finish();else render();
  setInterval(tick,250);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+})();
+</script>
+
+
+<script id="tlp-hub-editor">
+(()=>{
+ const STORE='the-learning-pitch-hub-customizations-v1';
+ const page=location.pathname.split('/').pop()||'index.html';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(STORE)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+ const write=o=>{try{localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}};
+ const originals=new Map();
+ const resources=[...document.querySelectorAll('.learning-hub-card .resource-link')];
+ resources.forEach((a,i)=>{
+  const hub=a.closest('.learning-hub-card');
+  const id=page+'::'+(hub?.id||'hub')+'::'+i;
+  const kind=a.querySelector('.resource-kind');
+  const title=a.querySelector('b');
+  const desc=a.querySelector('small');
+  const original={title:title?.textContent?.trim()||'',description:desc?.textContent?.trim()||'',category:kind?.textContent?.trim()||'RESOURCE',url:a.getAttribute('href')||''};
+  originals.set(id,original);
+  a.dataset.tlpResourceId=id;
+  const saved=read()[id];
+  if(saved)apply(a,saved);
+  const tools=document.createElement('div');tools.className='tlp-hub-tools';
+  tools.innerHTML='<button type="button" data-hub-edit>✎ Edit</button><button type="button" data-hub-replace>↻ Replace</button><button type="button" class="tlp-restore" data-hub-restore>Restore original</button>';
+  a.insertAdjacentElement('afterend',tools);
+  tools.querySelector('[data-hub-edit]').addEventListener('click',()=>openForm(a,original,false));
+  tools.querySelector('[data-hub-replace]').addEventListener('click',()=>openForm(a,original,true));
+  tools.querySelector('[data-hub-restore]').addEventListener('click',()=>{
+   if(!confirm('Restore the original title, description, category and link for this resource?'))return;
+   const all=read();delete all[id];write(all);apply(a,original);
+  });
+ });
+ function apply(a,data){
+  const k=a.querySelector('.resource-kind'),b=a.querySelector('b'),s=a.querySelector('small');
+  if(k)k.textContent=data.category||'RESOURCE';
+  if(b)b.textContent=data.title||'Untitled resource';
+  if(s)s.textContent=data.description||'';
+  a.href=data.url||'#';
+  a.target='_blank';a.rel='noopener';
+  a.title=data.title||'Open resource';
+ }
+ function openForm(a,original,replace){
+  a.parentElement.querySelectorAll('.tlp-hub-edit').forEach(x=>x.remove());
+  const id=a.dataset.tlpResourceId,cur=read()[id]||original;
+  const form=document.createElement('form');form.className='tlp-hub-edit';
+  form.innerHTML=`
+   <label>Card label / category<input name="category" maxlength="24" value="${esc(cur.category)}" placeholder="READ, WATCH, LISTEN…"></label>
+   <label>Title<input name="title" maxlength="150" required value="${replace?'':esc(cur.title)}" placeholder="Resource title"></label>
+   <label class="wide">Description<textarea name="description" maxlength="300" placeholder="Short explanation (optional)">${replace?'':esc(cur.description)}</textarea></label>
+   <label class="wide">Content link (URL)<input name="url" type="url" required value="${replace?'':esc(cur.url)}" placeholder="https://…"></label>
+   <div class="tlp-edit-error" role="alert"></div>
+   <div class="tlp-edit-actions"><button type="button" data-cancel>Cancel</button><button class="primary" type="submit">${replace?'Save replacement':'Save changes'}</button></div>`;
+  a.insertAdjacentElement('afterend',form);
+  form.querySelector('[name="title"]').focus();
+  form.querySelector('[data-cancel]').addEventListener('click',()=>form.remove());
+  form.addEventListener('submit',e=>{
+   e.preventDefault();
+   const data=Object.fromEntries(new FormData(form).entries());
+   data.title=data.title.trim();data.category=data.category.trim()||'RESOURCE';data.description=data.description.trim();data.url=data.url.trim();
+   let parsed;try{parsed=new URL(data.url)}catch(_){}
+   if(!data.title||!parsed||!['http:','https:'].includes(parsed.protocol)){
+    form.querySelector('.tlp-edit-error').textContent='Enter a title and a valid http:// or https:// link.';return;
+   }
+   const all=read();all[id]=data;
+   if(!write(all)){form.querySelector('.tlp-edit-error').textContent='The browser could not save this change. Check local storage settings.';return}
+   apply(a,data);form.remove();
+  });
+ }
+})();
+</script>
+<script id="tlp-platform-reset">
+(()=>{
+ const footer=document.querySelector('footer.site-footer');
+ if(!footer||document.getElementById('tlp-reset-platform'))return;
+ const btn=document.createElement('button');btn.type='button';btn.id='tlp-reset-platform';btn.className='tlp-platform-reset';btn.textContent='Reset platform data';
+ btn.title='Reset local progress, notes, timer and Learning Hub changes';
+ footer.insertAdjacentElement('afterend',btn);
+ btn.addEventListener('click',()=>{
+  const ok=confirm('Reset the entire Learning Pitch on this browser? This permanently clears study progress, personal notes, timer settings and all Learning Hub customizations.');
+  if(!ok)return;
+  const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('the-learning-pitch-'))keys.push(k)}
+  keys.forEach(k=>localStorage.removeItem(k));
+  try{sessionStorage.removeItem('tlp-open-note')}catch(e){}
+  alert('Platform data has been reset. The original Learning Hub content will be restored.');
+  location.reload();
+ });
 })();
 </script>
 
