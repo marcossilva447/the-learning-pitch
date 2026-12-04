@@ -468,7 +468,7 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
   const total=document.getElementById('homeOverallCount'),fill=document.getElementById('homeOverallFill'),p=document.getElementById('homeOverallPct');if(total)total.textContent=`${done.size}/145`;if(fill)fill.style.width=pct(done.size,145)+'%';if(p)p.textContent=pct(done.size,145)+'% complete';
   Object.entries(phaseUnits).forEach(([k,arr])=>{const el=document.getElementById('home-'+k);if(el)el.textContent=`${count(arr)}/${arr.length}`;});
  };
- document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');render();});
+ document.addEventListener('change',e=>{if(!e.target.matches('[data-unit]'))return;const n=Number(e.target.dataset.unit);if(e.target.checked)done.add(n);else done.delete(n);if(!save(done))alert('The browser could not save your progress. Check the storage settings.');if(typeof window.tlpRegisterStudyDay==='function')window.tlpRegisterStudyDay();render();});
  const home=document.getElementById('home-progress');if(home){home.innerHTML=`<h2>Your learning progress</h2><p>Your completed units are shared across all three phases on this browser.</p><div class="progress-panel-top" style="margin-top:12px"><strong id="homeOverallCount">${done.size}/145</strong><strong id="homeOverallPct">${pct(done.size,145)}% complete</strong></div><div class="progress-track"><div class="progress-fill" id="homeOverallFill" style="width:${pct(done.size,145)}%"></div></div><div class="home-progress-grid"><div class="home-progress-item"><b id="home-foundations">${count(phaseUnits.foundations)}/${phaseUnits.foundations.length}</b><small>Foundations</small></div><div class="home-progress-item"><b id="home-intermediate">${count(phaseUnits.intermediate)}/${phaseUnits.intermediate.length}</b><small>Intermediate</small></div><div class="home-progress-item"><b id="home-consolidation">${count(phaseUnits.consolidation)}/${phaseUnits.consolidation.length}</b><small>Consolidation</small></div></div><p style="margin-top:12px">Progress is stored locally; it does not sync between devices.</p><button type="button" class="progress-reset" id="resetProgress">Reset all progress</button>`;}
  document.addEventListener('click',e=>{if(e.target.id!=='resetProgress')return;if(confirm('Reset all completed-unit marks on this browser? This cannot be undone.')){done.clear();save(done);render();}});
  render();
@@ -739,10 +739,24 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
   el('tlp-streak-message').textContent=current===1?'A new streak begins. Come back tomorrow to keep it going.':`You're building consistency. Keep your streak alive tomorrow.`;
   const cal=el('tlp-streak-calendar'),now=new Date();for(let i=29;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const cell=document.createElement('div');cell.className='tlp-streak-day'+(access.includes(key)?' access':'')+(activity.includes(key)?' study':'')+(key===today?' today':'');cell.textContent=d.getDate();cell.title=key+(activity.includes(key)?' · Study activity':access.includes(key)?' · Access':' · No access');cal.append(cell)}
  }
- document.addEventListener('change',e=>{
-  if(!e.target.matches('input[type=checkbox]'))return;
-  const days=read(ACTIVITY);if(!days.includes(today)){days.push(today);days.sort();write(ACTIVITY,days)}
+ window.tlpRegisterStudyDay=()=>{
+  const currentDay=localDate();
+  const days=read(ACTIVITY);
+  if(!days.includes(currentDay)){days.push(currentDay);days.sort();write(ACTIVITY,days)}
   const count=el('tlp-streak-activity');if(count)count.textContent=days.length;
+  const cal=el('tlp-streak-calendar');
+  if(cal){
+   const cells=cal.querySelectorAll('.tlp-streak-day');
+   cells.forEach(cell=>{
+    if(Number(cell.textContent)===new Date().getDate()){
+     cell.classList.add('access','study');
+     cell.title=currentDay+' · Study activity';
+    }
+   });
+  }
+ };
+ document.addEventListener('change',e=>{
+  if(e.target.matches('input[type=checkbox]'))window.tlpRegisterStudyDay();
  });
 })();
 </script>

@@ -705,10 +705,23 @@ input,select{width:100%;border:1px solid var(--line);background:white;border-rad
   el('tlp-streak-message').textContent=current===1?'A new streak begins. Come back tomorrow to keep it going.':`You're building consistency. Keep your streak alive tomorrow.`;
   const cal=el('tlp-streak-calendar'),now=new Date();for(let i=29;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const cell=document.createElement('div');cell.className='tlp-streak-day'+(access.includes(key)?' access':'')+(activity.includes(key)?' study':'')+(key===today?' today':'');cell.textContent=d.getDate();cell.title=key+(activity.includes(key)?' · Study activity':access.includes(key)?' · Access':' · No access');cal.append(cell)}
  }
- document.addEventListener('change',e=>{
-  if(!e.target.matches('input[type=checkbox]'))return;
-  const days=read(ACTIVITY);if(!days.includes(today)){days.push(today);days.sort();write(ACTIVITY,days)}
+ window.tlpRegisterStudyDay=()=>{
+  const currentDay=localDate();
+  const days=read(ACTIVITY);
+  if(!days.includes(currentDay)){days.push(currentDay);days.sort();write(ACTIVITY,days)}
   const count=el('tlp-streak-activity');if(count)count.textContent=days.length;
+  const cal=el('tlp-streak-calendar');
+  if(cal){
+   cal.querySelectorAll('.tlp-streak-day').forEach(cell=>{
+    if(Number(cell.textContent)===new Date().getDate()){
+     cell.classList.add('access','study');
+     cell.title=currentDay+' · Study activity';
+    }
+   });
+  }
+ };
+ document.addEventListener('change',e=>{
+  if(e.target.matches('input[type=checkbox]'))window.tlpRegisterStudyDay();
  });
 })();
 </script>
